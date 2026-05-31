@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile – Smart Attendance</title>
+  <meta name="description" content="View and manage your Smart Attendance profile." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👤</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .edit-name-row {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+    .edit-name-row input { max-width: 260px; }
+
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: .75rem;
+      padding: .75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      margin-top: .4rem;
+      flex-shrink: 0;
+    }
+    .activity-dot.present { background: var(--success); }
+    .activity-dot.absent  { background: var(--danger); }
+    .activity-info { flex: 1; }
+    .activity-title  { font-size: .875rem; font-weight: 600; }
+    .activity-sub    { font-size: .78rem; color: var(--text-muted); margin-top: .1rem; }
+    .activity-time   { font-size: .72rem; color: var(--text-dim); }
+  </style>
+</head>
+<body>
+
+<div id="global-loader">
+  <div class="loader big-loader"></div>
+  Loading profile…
+</div>
+
+<div id="toast-container"></div>
+
+<div id="app" class="hidden fade-in">
+  <nav class="navbar">
+    <a href="#" class="navbar-brand" id="back-link">🎓 Smart Attendance</a>
+    <div class="navbar-right">
+      <button class="btn btn-danger btn-sm" id="logout-btn">Logout</button>
+    </div>
+  </nav>
+
+  <div class="page-wrapper" style="max-width:900px;">
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:1.5rem;align-items:start;" id="profile-grid">
+
+      <!-- LEFT: Profile Card -->
+      <div style="display:flex;flex-direction:column;gap:1.25rem;">
+
+        <!-- Avatar + Name -->
+        <div class="card text-center" style="padding:2rem;">
+          <div class="profile-avatar" id="profile-avatar" style="margin:0 auto 1rem;">?</div>
+          <div style="font-size:1.2rem;font-weight:800;" id="profile-name">—</div>
+          <div class="text-muted text-sm mt-1" id="profile-email">—</div>
+          <div class="mt-2" id="profile-role-badge"></div>
+        </div>
+
+        <!-- Info -->
+        <div class="card">
+          <div class="section-title">📋 Details</div>
+          <div id="profile-details">
+            <div class="profile-info-row">
+              <span class="profile-info-label">Role</span>
+              <span class="profile-info-value" id="info-role">—</span>
+            </div>
+            <div class="profile-info-row" id="info-roll-row">
+              <span class="profile-info-label">Roll No.</span>
+              <span class="profile-info-value" id="info-roll">—</span>
+            </div>
+            <div class="profile-info-row">
+              <span class="profile-info-label">Member Since</span>
+              <span class="profile-info-value" id="info-joined">—</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: Edit + Stats + Activity -->
+      <div style="display:flex;flex-direction:column;gap:1.25rem;">
+
+        <!-- Edit Name -->
+        <div class="card">
+          <div class="section-title">✏️ Edit Profile</div>
+          <div id="edit-alert"></div>
+          <div class="form-group">
+            <label for="edit-name">Display Name</label>
+            <div class="edit-name-row">
+              <input type="text" id="edit-name" placeholder="Your full name" />
+              <button class="btn btn-primary btn-sm" id="save-name-btn" onclick="window.profileApp.saveName()">Save</button>
+            </div>
+          </div>
+          <p class="text-muted text-sm mt-1">Your name is shown to admins and on all attendance records.</p>
+        </div>
+
+        <!-- Attendance Stats (students only) -->
+        <div class="card" id="stats-card">
+          <div class="section-title">📊 Attendance Summary</div>
+          <div class="stat-grid" style="margin-bottom:0;">
+            <div class="stat-card"><div class="stat-value" id="ps-total">—</div><div class="stat-label">Total Classes</div></div>
+            <div class="stat-card"><div class="stat-value" id="ps-present">—</div><div class="stat-label">Present</div></div>
+            <div class="stat-card"><div class="stat-value" id="ps-pct">—</div><div class="stat-label">Attendance %</div></div>
+          </div>
+          <!-- Overall progress bar -->
+          <div class="mt-2">
+            <div class="flex-between text-sm mb-1">
+              <span class="text-muted">Overall Progress</span>
+              <span id="ps-pct-label">0%</span>
+            </div>
+            <div class="progress-bar-wrapper">
+              <div class="progress-bar-fill" id="ps-progress" style="width:0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+          <div class="section-title">🕐 Recent Activity</div>
+          <div id="activity-list">
+            <p class="text-muted text-center" style="padding:1rem;">Loading…</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/profile.js"></script>
+<script>
+  function adjustGrid() {
+    const g = document.getElementById('profile-grid');
+    if (!g) return;
+    g.style.gridTemplateColumns = window.innerWidth < 768 ? '1fr' : '1fr 2fr';
+  }
+  window.addEventListener('resize', adjustGrid);
+  window.addEventListener('load', adjustGrid);
+</script>
+</body>
+</html>

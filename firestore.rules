@@ -2,28 +2,75 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isAdmin() {
-      return request.auth != null &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
+    // ── Helper functions ──────────────────────────────────────
     function isAuth() {
       return request.auth != null;
     }
 
+    function isAdmin() {
+      return isAuth() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isOwner(userId) {
+      return isAuth() && request.auth.uid == userId;
+    }
+
+    // ── Users collection ──────────────────────────────────────
+    // Students/admins can read and update their own profile.
+    // Admins can read all user profiles.
+    // Only the owner can write their own profile (name update).
     match /users/{userId} {
-      allow read, write: if isAuth() && request.auth.uid == userId;
-      allow read: if isAdmin();
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) && (
+        // Only allow name and display-name fields to be updated by owner
+        request.resource.data.role == resource.data.role &&
+        request.resource.data.email == resource.data.email
+      ) || isAdmin();
     }
 
+    // ── Attendance collection ─────────────────────────────────
+    // Students can read their own records and create records for themselves.
+    // Admins have full CRUD access.
     match /attendance/{recordId} {
-      allow read: if isAuth() && (resource == null || request.auth.uid == resource.data.userId);
+      allow read: if isAuth() && (
+        resource == null ||
+        request.auth.uid == resource.data.userId ||
+        isAdmin()
+      );
       allow create: if isAuth() && request.auth.uid == request.resource.data.userId;
-      allow read, write, create, delete: if isAdmin();
+      allow update, delete: if isAdmin();
     }
 
+    // ── Settings collection (session control) ─────────────────
+    // Any authenticated user can read (to check session status).
+    // Only admins can write (start/stop sessions).
     match /settings/{docId} {
       allow read:  if isAuth();
       allow write: if isAdmin();
+    }
+
+    // ── Notifications collection ──────────────────────────────
+    // Users can read their own notifications and mark them as read.
+    // Admins can create notifications for any user.
+    // Users cannot create notifications themselves.
+    match /notifications/{notifId} {
+      allow read: if isAuth() && (
+        resource == null ||
+        request.auth.uid == resource.data.targetUid ||
+        isAdmin()
+      );
+      allow create: if isAdmin();
+      allow update: if isAuth() && (
+        // Only allow marking as read by the target user
+        request.auth.uid == resource.data.targetUid &&
+        request.resource.data.read == true &&
+        request.resource.data.targetUid == resource.data.targetUid &&
+        request.resource.data.title == resource.data.title &&
+        request.resource.data.message == resource.data.message
+      ) || isAdmin();
+      allow delete: if isAdmin();
     }
   }
 }
