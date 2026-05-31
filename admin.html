@@ -4,24 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Dashboard – Smart Attendance</title>
-  <meta name="description" content="Admin dashboard for real-time attendance management." />
+  <meta name="description" content="Admin dashboard for real-time attendance management, analytics and reports." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
   <link rel="stylesheet" href="css/style.css" />
   <style>
     .filter-bar {
-      display: flex; align-items: center; flex-wrap: wrap; gap: .75rem;
+      display: flex; align-items: center; flex-wrap: wrap; gap: .6rem;
     }
-    .filter-bar input, .filter-bar select { flex: 1; min-width: 130px; }
-
-    .realtime-dot {
-      display: inline-block; width: 8px; height: 8px;
-      border-radius: 50%; background: var(--success);
-      box-shadow: 0 0 0 0 rgba(16,185,129,.4);
-      animation: pulse-dot 2s infinite; margin-right: .4rem;
-    }
-    @keyframes pulse-dot {
-      0%,100% { box-shadow: 0 0 0 0  rgba(16,185,129,.4); }
-      50%      { box-shadow: 0 0 0 6px rgba(16,185,129,0); }
-    }
+    .filter-bar input, .filter-bar select { flex: 1; min-width: 120px; }
 
     /* Session control card */
     .session-card {
@@ -36,7 +26,7 @@
     .session-left { flex: 1; min-width: 200px; }
     .session-indicator {
       display: inline-flex; align-items: center; gap: .4rem;
-      padding: .3rem .8rem; border-radius: 999px; font-size: .8rem; font-weight: 700;
+      padding: .3rem .8rem; border-radius: 999px; font-size: .78rem; font-weight: 700;
       margin-left: .5rem;
     }
     .session-open   { background: rgba(16,185,129,.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,.35); }
@@ -46,49 +36,40 @@
     .session-dot.closed { background:var(--danger); }
     .session-meta { margin-top:.5rem; font-size:.82rem; color:var(--text-muted); }
 
-    /* Session start form */
     .session-start-form {
       display: flex; flex-wrap: wrap; gap: .6rem; align-items: flex-end; margin-top:.75rem;
     }
     .session-start-form .form-group { margin: 0; flex: 1; min-width: 130px; }
     .session-start-form label { font-size:.78rem; }
 
-    /* Modal */
-    .modal-overlay {
-      position: fixed; inset: 0;
-      background: rgba(0,0,0,.7); backdrop-filter: blur(6px);
-      display: flex; align-items: center; justify-content: center;
-      z-index: 1000; padding: 1rem;
+    /* Analytics charts */
+    .chart-card { padding: 1.5rem; }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
     }
-    .modal {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 2rem;
-      width: 100%; max-width: 460px;
-      position: relative;
-      max-height: 90vh; overflow-y: auto;
-    }
-    .modal-title {
-      font-size: 1.1rem; font-weight: 700; margin-bottom: 1.25rem;
-    }
-    .modal-close {
-      position: absolute; top: 1rem; right: 1rem;
-      background: none; border: none; color: var(--text-muted);
-      font-size: 1.25rem; cursor: pointer; line-height: 1;
-    }
-    .modal-close:hover { color: var(--text-primary); }
-    .modal-actions { display: flex; gap: .75rem; margin-top: 1.25rem; justify-content: flex-end; }
+    .chart-title { font-size: .9rem; font-weight: 700; margin-bottom: 1rem; }
+    canvas { max-height: 260px; }
 
-    /* Action buttons in table rows */
-    .action-btn {
-      padding: .28rem .6rem; border: none; border-radius: 6px;
-      font-size: .75rem; font-weight: 600; cursor: pointer;
-      transition: var(--transition); font-family: inherit;
+    /* Top attendees list */
+    .top-list-item {
+      display: flex; align-items: center; gap: .75rem;
+      padding: .65rem 0;
+      border-bottom: 1px solid var(--border);
     }
-    .action-btn-edit   { background: rgba(79,70,229,.2); color: var(--primary-light); }
-    .action-btn-delete { background: rgba(239,68,68,.18); color: #fca5a5; }
-    .action-btn:hover  { opacity: .8; transform: translateY(-1px); }
+    .top-list-item:last-child { border-bottom: none; }
+    .top-rank {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex; align-items: center; justify-content: center;
+      font-size: .72rem; font-weight: 800; color: #fff; flex-shrink: 0;
+    }
+    .top-rank.gold   { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+    .top-rank.silver { background: linear-gradient(135deg, #94a3b8, #cbd5e1); }
+    .top-rank.bronze { background: linear-gradient(135deg, #b45309, #d97706); }
   </style>
 </head>
 <body>
@@ -98,30 +79,27 @@
   Loading admin dashboard…
 </div>
 
-<!-- ═══════════════ MODAL ═══════════════ -->
+<div id="toast-container"></div>
+
+<!-- ═══ ATTENDANCE RECORD MODAL ═══ -->
 <div class="modal-overlay hidden" id="attendance-modal">
   <div class="modal">
     <button class="modal-close" onclick="window.adminApp.closeModal()">✕</button>
     <div class="modal-title" id="modal-title">📝 Attendance Record</div>
     <div id="modal-alert"></div>
 
-    <!-- Student (Create only) -->
     <div class="form-group" id="student-select-group">
       <label for="modal-student">Student</label>
       <select id="modal-student"></select>
     </div>
-
-    <!-- Subject -->
     <div class="form-group">
       <label for="modal-subject">Subject</label>
-      <input type="text" id="modal-subject" placeholder="e.g. Mathematics, Physics…" />
+      <input type="text" id="modal-subject" placeholder="e.g. Mathematics" />
     </div>
-
     <div class="form-group">
       <label for="modal-date">Date</label>
       <input type="date" id="modal-date" />
     </div>
-
     <div class="form-group">
       <label for="modal-status">Status</label>
       <select id="modal-status">
@@ -129,7 +107,6 @@
         <option value="Absent">❌ Absent</option>
       </select>
     </div>
-
     <div class="modal-actions">
       <button class="btn btn-outline" onclick="window.adminApp.closeModal()">Cancel</button>
       <button class="btn btn-primary" id="modal-save-btn" onclick="window.adminApp.saveAttendance()">Save</button>
@@ -137,23 +114,58 @@
   </div>
 </div>
 
-<!-- ═══════════════ APP ═══════════════ -->
-<div id="app" class="hidden">
+<!-- ═══ STUDENT DETAIL MODAL ═══ -->
+<div class="modal-overlay hidden" id="student-modal">
+  <div class="modal" style="max-width:560px;">
+    <button class="modal-close" onclick="window.adminApp.closeStudentModal()">✕</button>
+    <div class="modal-title" id="student-modal-title">👤 Student Details</div>
+    <div id="student-modal-body"></div>
+  </div>
+</div>
+
+<!-- ═══ SEND NOTIFICATION MODAL ═══ -->
+<div class="modal-overlay hidden" id="notif-modal">
+  <div class="modal" style="max-width:460px;">
+    <button class="modal-close" onclick="window.adminApp.closeNotifModal()">✕</button>
+    <div class="modal-title">🔔 Send Notification</div>
+    <div id="notif-modal-alert"></div>
+    <div class="form-group">
+      <label for="notif-target-label">To</label>
+      <input type="text" id="notif-target-label" readonly />
+    </div>
+    <div class="form-group">
+      <label for="notif-title-input">Title</label>
+      <input type="text" id="notif-title-input" placeholder="e.g. Attendance Warning" />
+    </div>
+    <div class="form-group">
+      <label for="notif-msg-input">Message</label>
+      <textarea id="notif-msg-input" rows="3" placeholder="Your attendance is below 75%…" style="resize:vertical;"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="window.adminApp.closeNotifModal()">Cancel</button>
+      <button class="btn btn-primary" id="notif-send-btn" onclick="window.adminApp.sendNotification()">Send 🔔</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app" class="hidden fade-in">
   <nav class="navbar">
-    <div class="navbar-brand">🛡️ Admin Panel</div>
+    <a href="index.html" class="navbar-brand">🛡️ Admin Panel</a>
     <div class="navbar-right">
-      <span class="text-muted" style="font-size:.8rem;" id="admin-name-label"></span>
-      <span style="font-size:.8rem;"><span class="realtime-dot"></span>Live</span>
-      <button class="btn btn-danger" onclick="window.adminApp.logout()">Logout</button>
+      <span class="text-muted text-sm" id="admin-name-label"></span>
+      <span class="text-sm" style="display:flex;align-items:center;"><span class="realtime-dot"></span>Live</span>
+      <a href="profile.html" class="btn btn-outline btn-sm">👤 Profile</a>
+      <button class="btn btn-danger btn-sm" onclick="window.adminApp.logout()">Logout</button>
     </div>
   </nav>
 
   <div class="page-wrapper">
 
-    <!-- ── SESSION CONTROL ── -->
+    <!-- ── Session Control ── -->
     <div class="session-card">
       <div class="session-left">
-        <div style="display:flex;align-items:center;font-weight:700;">
+        <div style="display:flex;align-items:center;font-weight:700;font-size:1rem;">
           📡 Attendance Session
           <span class="session-indicator session-closed" id="session-badge">
             <span class="session-dot closed" id="session-dot"></span>
@@ -162,84 +174,70 @@
         </div>
         <div class="session-meta" id="session-meta"></div>
 
-        <!-- Start form (inline inputs) -->
         <div class="session-start-form" id="session-start-form">
           <div class="form-group">
-            <label>Subject for this session</label>
+            <label>Subject</label>
             <input type="text" id="session-subject" placeholder="e.g. Mathematics" />
           </div>
           <div class="form-group">
             <label>Date</label>
             <input type="date" id="session-date" />
           </div>
-          <button class="btn btn-success" id="btn-start-session" onclick="window.adminApp.startSession()">
-            ▶ Start
-          </button>
+          <button class="btn btn-success" id="btn-start-session" onclick="window.adminApp.startSession()">▶ Start</button>
         </div>
-
-        <!-- Stop form (shown when open) -->
         <div class="hidden" id="session-stop-row" style="margin-top:.75rem;">
-          <button class="btn btn-danger" id="btn-stop-session" onclick="window.adminApp.stopSession()">
-            ⏹ Stop Attendance
-          </button>
+          <button class="btn btn-danger" id="btn-stop-session" onclick="window.adminApp.stopSession()">⏹ Stop Attendance</button>
         </div>
       </div>
     </div>
 
-    <!-- ── ANALYTICS ── -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-bottom:1.5rem;">
-      <div class="stat-card"><div class="stat-value" id="stat-students">—</div><div class="stat-label">Total Students</div></div>
-      <div class="stat-card"><div class="stat-value" id="stat-today">—</div><div class="stat-label">Present Today</div></div>
-      <div class="stat-card"><div class="stat-value" id="stat-total-records">—</div><div class="stat-label">Total Records</div></div>
-      <div class="stat-card"><div class="stat-value" id="stat-avg-pct">—</div><div class="stat-label">Avg. Attendance</div></div>
+    <!-- ── Stats Row ── -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin-bottom:1.5rem;">
+      <div class="stat-card"><span class="stat-icon">👥</span><div class="stat-value" id="stat-students">—</div><div class="stat-label">Students</div></div>
+      <div class="stat-card"><span class="stat-icon">✅</span><div class="stat-value" id="stat-today">—</div><div class="stat-label">Present Today</div></div>
+      <div class="stat-card"><span class="stat-icon">📋</span><div class="stat-value" id="stat-total-records">—</div><div class="stat-label">Total Records</div></div>
+      <div class="stat-card"><span class="stat-icon">📊</span><div class="stat-value" id="stat-avg-pct">—</div><div class="stat-label">Avg. Attendance</div></div>
     </div>
 
-    <!-- ── TABS ── -->
+    <!-- ── Tabs ── -->
     <div style="margin-bottom:1.5rem;">
-      <div style="display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.25rem;max-width:360px;">
+      <div class="tab-bar" style="grid-template-columns:1fr 1fr 1fr;max-width:480px;">
         <button class="tab-btn active" id="tab-records"  onclick="window.adminApp.switchTab('records')">📊 Records</button>
         <button class="tab-btn"        id="tab-students" onclick="window.adminApp.switchTab('students')">👥 Students</button>
+        <button class="tab-btn"        id="tab-analytics" onclick="window.adminApp.switchTab('analytics')">📈 Analytics</button>
       </div>
     </div>
 
     <!-- ── RECORDS PANEL ── -->
     <div id="panel-records">
-      <div class="card" style="margin-bottom:1rem;padding:1rem 1.25rem;">
+      <div class="card mb-2" style="padding:1rem 1.25rem;">
         <div class="filter-bar">
-          <div style="display:flex;align-items:center;gap:.5rem;flex:1;min-width:160px;">
-            <span>🔍</span>
-            <input type="text" id="search-input" placeholder="Search student…" oninput="window.adminApp.applyFilters()" />
-          </div>
-          <div style="display:flex;align-items:center;gap:.5rem;flex:1;min-width:130px;">
-            <span>📚</span>
-            <input type="text" id="subject-filter" placeholder="Filter subject…" oninput="window.adminApp.applyFilters()" />
-          </div>
-          <div style="display:flex;align-items:center;gap:.5rem;flex:0 0 160px;">
-            <span>📅</span>
-            <input type="date" id="date-filter" onchange="window.adminApp.applyFilters()" />
-          </div>
-          <button class="btn btn-outline" onclick="window.adminApp.clearFilters()">Clear</button>
-          <button class="btn btn-primary" onclick="window.adminApp.openCreateModal()">＋ Add</button>
+          <input type="text"   id="search-input"    placeholder="🔍 Search student…"    oninput="window.adminApp.applyFilters()" />
+          <input type="text"   id="subject-filter"  placeholder="📚 Filter subject…"    oninput="window.adminApp.applyFilters()" />
+          <input type="date"   id="date-filter"     onchange="window.adminApp.applyFilters()" />
+          <select id="status-filter" onchange="window.adminApp.applyFilters()">
+            <option value="">All Statuses</option>
+            <option value="Present">✅ Present</option>
+            <option value="Absent">❌ Absent</option>
+          </select>
+          <button class="btn btn-outline btn-sm" onclick="window.adminApp.clearFilters()">✕ Clear</button>
+          <button class="btn btn-success btn-sm" onclick="window.adminApp.exportCSV()">⬇ CSV</button>
+          <button class="btn btn-primary btn-sm" onclick="window.adminApp.openCreateModal()">＋ Add</button>
         </div>
       </div>
 
       <div class="card">
         <div class="section-title">
           <span class="realtime-dot"></span>Attendance Records
-          <span class="text-muted" style="font-size:.8rem;margin-left:auto;" id="records-count"></span>
+          <span class="text-muted text-sm" id="records-count" style="margin-left:auto;"></span>
         </div>
         <div id="records-alert"></div>
         <div class="table-wrapper">
           <table>
             <thead>
               <tr>
-                <th>#</th>
-                <th>Student</th>
-                <th>Subject</th>
-                <th>Date</th>
-                <th>Status</th>
-                <th>Time</th>
-                <th>Actions</th>
+                <th>#</th><th>Student</th><th>Subject</th><th>Date</th>
+                <th>Status</th><th>Time</th><th>Actions</th>
               </tr>
             </thead>
             <tbody id="records-tbody">
@@ -253,26 +251,46 @@
     <!-- ── STUDENTS PANEL ── -->
     <div id="panel-students" class="hidden">
       <div class="card">
-        <div class="section-title">👥 All Students &amp; Attendance</div>
+        <div class="section-title">👥 All Students & Attendance</div>
         <div class="table-wrapper">
           <table>
             <thead>
               <tr>
-                <th>#</th><th>Name</th><th>Email</th>
-                <th>Total</th><th>Present</th><th>Attendance %</th>
+                <th>#</th><th>Name</th><th>Email</th><th>Roll No.</th>
+                <th>Total</th><th>Present</th><th>Attendance %</th><th>Actions</th>
               </tr>
             </thead>
             <tbody id="students-tbody">
-              <tr><td colspan="6" class="text-center text-muted" style="padding:2rem;">Loading…</td></tr>
+              <tr><td colspan="8" class="text-center text-muted" style="padding:2rem;">Loading…</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </div>
 
+    <!-- ── ANALYTICS PANEL ── -->
+    <div id="panel-analytics" class="hidden">
+      <div class="charts-grid">
+        <div class="card chart-card">
+          <div class="chart-title">📚 Subject-wise Attendance</div>
+          <canvas id="chart-subject"></canvas>
+        </div>
+        <div class="card chart-card">
+          <div class="chart-title">📅 Last 7 Days Trend</div>
+          <canvas id="chart-weekly"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">🏆 Top Attendees</div>
+        <div id="top-attendees-list"><p class="text-muted text-center" style="padding:1.5rem;">Loading…</p></div>
+      </div>
+    </div>
+
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script type="module" src="js/admin.js"></script>
 </body>
 </html>
