@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Attendance System</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    .splash { text-align: center; }
+    .splash h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: .5rem;
+      background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .splash p  { color: var(--text-muted); margin-bottom: 2rem; }
+  </style>
+</head>
+<body>
+  <!-- Global loader shown while Firebase checks auth state -->
+  <div id="global-loader">
+    <div class="loader big-loader"></div>
+    Checking authentication…
+  </div>
+
+  <div class="splash hidden" id="splash">
+    <div style="font-size:3rem;">🎓</div>
+    <h1>Smart Attendance</h1>
+    <p>Cloud-powered attendance management system.</p>
+    <a href="login.html" class="btn btn-primary">Get Started →</a>
+  </div>
+
+  <script type="module">
+    import { auth } from './firebase-config.js';
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc }
+      from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+    const loader = document.getElementById('global-loader');
+    const splash = document.getElementById('splash');
+
+    onAuthStateChanged(auth, async user => {
+      if (user) {
+        // Determine role and redirect accordingly
+        const db = getFirestore();
+        const snap = await getDoc(doc(db, 'users', user.uid));
+        if (snap.exists()) {
+          const role = snap.data().role;
+          window.location.href = role === 'admin' ? 'admin.html' : 'student.html';
+        } else {
+          window.location.href = 'login.html';
+        }
+      } else {
+        loader.classList.add('hidden');
+        splash.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login – Smart Attendance System</title>
+  <meta name="description" content="Login or register to access the Smart Attendance System." />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1.5rem; }
+
+    .auth-container {
+      width: 100%;
+      max-width: 440px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .auth-logo .icon { font-size: 3rem; }
+
+    .auth-logo h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin: .4rem 0 .2rem;
+    }
+
+    .auth-logo p { color: var(--text-muted); font-size: .875rem; }
+
+    /* Tab switcher */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: .25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      padding: .6rem;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: .875rem;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Role selector */
+    .role-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .role-option {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: .875rem;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .role-option .role-icon { font-size: 1.5rem; display: block; }
+    .role-option .role-name { font-size: .85rem; font-weight: 600; margin-top: .25rem; }
+    .role-option:hover       { border-color: var(--primary-light); }
+    .role-option.selected    { border-color: var(--primary); background: rgba(79,70,229,.12); }
+
+    #auth-alert { min-height: 44px; }
+
+    .divider {
+      display: flex; align-items: center; gap: .75rem;
+      color: var(--text-muted); font-size: .8rem; margin: 1rem 0;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<div id="global-loader">
+  <div class="loader big-loader"></div>
+  Loading…
+</div>
+
+<div class="auth-container hidden" id="auth-container">
+  <div class="auth-logo">
+    <div class="icon">🎓</div>
+    <h1>Smart Attendance</h1>
+    <p>B.Tech Cloud-Based Attendance System</p>
+  </div>
+
+  <div class="card">
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tab-login"  onclick="switchTab('login')">Login</button>
+      <button class="tab-btn"        id="tab-signup" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+
+    <!-- Alert -->
+    <div id="auth-alert"></div>
+
+    <!-- ── LOGIN FORM ── -->
+    <form id="login-form">
+      <div class="form-group">
+        <label for="login-email">Email Address</label>
+        <input type="email" id="login-email" placeholder="you@example.com" required autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" id="login-btn">
+        Sign In
+      </button>
+    </form>
+
+    <!-- ── SIGNUP FORM ── -->
+    <form id="signup-form" class="hidden">
+      <!-- Role Selector -->
+      <p class="text-muted" style="margin-bottom:.75rem;">Register as:</p>
+      <div class="role-selector">
+        <div class="role-option selected" id="role-student" onclick="selectRole('student')">
+          <span class="role-icon">🎓</span>
+          <div class="role-name">Student</div>
+        </div>
+        <div class="role-option" id="role-admin" onclick="selectRole('admin')">
+          <span class="role-icon">🛡️</span>
+          <div class="role-name">Admin</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="signup-name">Full Name</label>
+        <input type="text"  id="signup-name"  placeholder="John Doe" required autocomplete="name" />
+      </div>
+      <div class="form-group">
+        <label for="signup-email">Email Address</label>
+        <input type="email" id="signup-email" placeholder="you@example.com" required autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label for="signup-password">Password <span class="text-muted">(min 6 chars)</span></label>
+        <input type="password" id="signup-password" placeholder="••••••••" required autocomplete="new-password" minlength="6" />
+      </div>
+
+      <!-- Admin passcode (hidden unless admin selected) -->
+      <div class="form-group hidden" id="admin-code-group">
+        <label for="admin-code">Admin Passcode</label>
+        <input type="password" id="admin-code" placeholder="Enter admin passcode" />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full" id="signup-btn">Create Account</button>
+    </form>
+  </div>
+
+  <p class="text-center text-muted mt-2" style="font-size:.8rem;">
+    © 2026 Smart Attendance System — B.Tech Project
+  </p>
+</div>
+
+<script type="module" src="js/auth.js"></script>
+</body>
+</html>
