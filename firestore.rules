@@ -51,6 +51,17 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // ── Marks collection ──────────────────────────────────────────
+    // Students can read their own marks. Admins have full access.
+    match /marks/{markId} {
+      allow read: if isAuth() && (
+        resource == null ||
+        request.auth.uid == resource.data.studentId ||
+        isAdmin()
+      );
+      allow write: if isAdmin();
+    }
+
     // ── Notifications collection ──────────────────────────────
     // Users can read their own notifications and mark them as read.
     // Admins can create notifications for any user.

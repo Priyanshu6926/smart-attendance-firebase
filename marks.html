@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marks Management – Smart Attendance</title>
+  <meta name="description" content="Admin panel to manage student marks and grades." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .exam-type-grid {
+      display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem;
+    }
+    .exam-type-pill {
+      padding: .35rem .9rem;
+      border-radius: 999px;
+      font-size: .8rem;
+      font-weight: 600;
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      transition: var(--transition);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+    }
+    .exam-type-pill.active {
+      border-color: var(--primary);
+      background: rgba(79,70,229,.15);
+      color: var(--primary-light);
+    }
+    .marks-input-row {
+      display: grid;
+      grid-template-columns: 2fr 1.5fr 1fr 1fr;
+      gap: .75rem;
+      align-items: end;
+      padding: .75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .marks-input-row:last-child { border-bottom: none; }
+    .student-label { font-size: .875rem; font-weight: 600; }
+    .student-roll  { font-size: .75rem; color: var(--text-muted); }
+    .grade-badge {
+      display: inline-block;
+      padding: .2rem .6rem;
+      border-radius: 6px;
+      font-size: .8rem;
+      font-weight: 700;
+      text-align: center;
+      min-width: 36px;
+    }
+    .grade-O  { background: rgba(16,185,129,.2);  color: #6ee7b7; }
+    .grade-A  { background: rgba(6,182,212,.2);   color: #67e8f9; }
+    .grade-B  { background: rgba(79,70,229,.2);   color: var(--primary-light); }
+    .grade-C  { background: rgba(245,158,11,.2);  color: #fcd34d; }
+    .grade-D  { background: rgba(249,115,22,.2);  color: #fdba74; }
+    .grade-F  { background: rgba(239,68,68,.2);   color: #fca5a5; }
+    .marks-summary-card {
+      display: flex; align-items: center; gap: 1rem;
+      padding: .875rem 1.25rem;
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: .6rem;
+      transition: var(--transition);
+    }
+    .marks-summary-card:hover { border-color: rgba(79,70,229,.3); }
+  </style>
+</head>
+<body>
+
+<div id="global-loader">
+  <div class="loader big-loader"></div>
+  Loading marks management…
+</div>
+
+<div id="toast-container"></div>
+
+<!-- ═══ MARKS ENTRY MODAL ═══ -->
+<div class="modal-overlay hidden" id="marks-modal">
+  <div class="modal" style="max-width:800px;width:95%;">
+    <button class="modal-close" onclick="window.marksApp.closeModal()">✕</button>
+    <div class="modal-title" id="marks-modal-title">📝 Enter Marks</div>
+    <p class="text-muted text-sm mb-2" id="marks-modal-subtitle"></p>
+
+    <div id="marks-modal-alert"></div>
+
+    <div style="overflow-x:auto;">
+      <div style="min-width:500px;">
+        <div style="display:grid;grid-template-columns:2fr 1.5fr 1fr 1fr;gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--border);margin-bottom:.25rem;">
+          <span class="text-muted text-sm font-semibold">Student</span>
+          <span class="text-muted text-sm font-semibold">Marks Obtained</span>
+          <span class="text-muted text-sm font-semibold">Max Marks</span>
+          <span class="text-muted text-sm font-semibold">Grade</span>
+        </div>
+        <div id="marks-entry-rows"></div>
+      </div>
+    </div>
+
+    <div class="modal-actions mt-3">
+      <button class="btn btn-outline" onclick="window.marksApp.closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="marks-save-btn" onclick="window.marksApp.saveAllMarks()">💾 Save All Marks</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app" class="hidden fade-in">
+  <nav class="navbar">
+    <a href="admin.html" class="navbar-brand">🛡️ Admin Panel</a>
+    <div class="navbar-right">
+      <span class="text-muted text-sm" id="admin-name-label"></span>
+      <a href="admin.html" class="btn btn-outline btn-sm">← Dashboard</a>
+      <button class="btn btn-danger btn-sm" onclick="window.marksApp.logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+
+    <!-- ── Header ── -->
+    <div class="flex-between mb-3" style="flex-wrap:wrap;gap:1rem;">
+      <div>
+        <h1 style="font-size:1.5rem;font-weight:800;">📝 Marks Management</h1>
+        <p class="text-muted text-sm mt-1">Enter and manage student marks by subject and exam type.</p>
+      </div>
+      <button class="btn btn-primary" onclick="window.marksApp.openEntryModal()">＋ Enter Marks</button>
+    </div>
+
+    <!-- ── Filter Row ── -->
+    <div class="card mb-3" style="padding:1rem 1.25rem;">
+      <div class="filter-bar">
+        <input type="text"   id="marks-search"    placeholder="🔍 Search student…"   oninput="window.marksApp.applyFilters()" />
+        <input type="text"   id="marks-subject-f" placeholder="📚 Filter subject…"    oninput="window.marksApp.applyFilters()" />
+        <select id="marks-exam-f" onchange="window.marksApp.applyFilters()">
+          <option value="">All Exam Types</option>
+          <option value="Mid-Term">Mid-Term</option>
+          <option value="End-Term">End-Term</option>
+          <option value="Quiz">Quiz</option>
+          <option value="Assignment">Assignment</option>
+          <option value="Practical">Practical</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="window.marksApp.clearFilters()">✕ Clear</button>
+      </div>
+    </div>
+
+    <!-- ── Marks Records ── -->
+    <div class="card">
+      <div class="section-title">
+        <span class="realtime-dot"></span>Marks Records
+        <span class="text-muted text-sm" id="marks-count" style="margin-left:auto;"></span>
+      </div>
+      <div id="marks-alert"></div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Student</th>
+              <th>Roll No.</th>
+              <th>Subject</th>
+              <th>Exam Type</th>
+              <th>Marks</th>
+              <th>Grade</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="marks-tbody">
+            <tr><td colspan="8" class="text-center text-muted" style="padding:2rem;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script type="module" src="js/marks.js"></script>
+</body>
+</html>
