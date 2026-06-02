@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Materials – Smart Attendance</title>
+  <meta name="description" content="Browse and access study notes, links, and resources shared by faculty." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Material card */
+    .material-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      transition: var(--transition);
+      display: flex; align-items: flex-start; gap: 1rem;
+    }
+    .material-card:hover {
+      border-color: rgba(79,70,229,.3);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .material-type-icon {
+      width: 48px; height: 48px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; flex-shrink: 0;
+    }
+    .type-link    { background: rgba(6,182,212,.15); }
+    .type-notes   { background: rgba(79,70,229,.15); }
+    .type-video   { background: rgba(239,68,68,.12); }
+    .type-doc     { background: rgba(16,185,129,.12); }
+
+    .material-body  { flex: 1; min-width: 0; }
+    .material-title { font-size:.95rem; font-weight:700; margin-bottom:.25rem; }
+    .material-desc  { font-size:.82rem; color:var(--text-muted); margin-bottom:.5rem; line-height:1.5; }
+    .material-meta  { display:flex; gap:.75rem; flex-wrap:wrap; font-size:.72rem; color:var(--text-dim); align-items:center; }
+
+    /* Subject filter sidebar */
+    .subject-sidebar {
+      display: flex; flex-direction: column; gap: .4rem;
+    }
+    .subject-filter-btn {
+      padding: .45rem .875rem;
+      border-radius: var(--radius-xs);
+      font-size: .82rem; font-weight: 600;
+      border: 1px solid var(--border);
+      background: transparent; color: var(--text-muted);
+      cursor: pointer; transition: var(--transition);
+      text-align: left; font-family: inherit;
+    }
+    .subject-filter-btn.active {
+      border-color: var(--primary); background: rgba(79,70,229,.12);
+      color: var(--primary-light);
+    }
+    .subject-filter-btn:hover:not(.active) { background: var(--bg-hover); }
+
+    /* Type badge */
+    .type-badge {
+      display: inline-flex; align-items: center; gap: .3rem;
+      padding: .2rem .65rem; border-radius: 999px;
+      font-size: .7rem; font-weight: 600;
+    }
+    .type-badge.link  { background: rgba(6,182,212,.15);  color:#67e8f9; }
+    .type-badge.notes { background: rgba(79,70,229,.15);  color:var(--primary-light); }
+    .type-badge.video { background: rgba(239,68,68,.12);  color:#fca5a5; }
+    .type-badge.doc   { background: rgba(16,185,129,.12); color:#6ee7b7; }
+
+    /* Search bar */
+    .search-row { display:flex; gap:.6rem; margin-bottom:1.25rem; align-items:center; }
+    .search-row input { flex:1; }
+  </style>
+</head>
+<body>
+
+<div id="global-loader"><div class="loader big-loader"></div>Loading materials…</div>
+<div id="toast-container"></div>
+
+<!-- ═══ ADD MATERIAL MODAL (Admin) ═══ -->
+<div class="modal-overlay hidden" id="material-modal">
+  <div class="modal" style="max-width:520px;">
+    <button class="modal-close" onclick="window.matApp.closeModal()">✕</button>
+    <div class="modal-title" id="mat-modal-title">📚 Add Study Material</div>
+    <div id="mat-modal-alert"></div>
+    <div class="form-group">
+      <label>Title</label>
+      <input type="text" id="m-title" placeholder="e.g. Chapter 5 – Thermodynamics Notes" />
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+      <div class="form-group">
+        <label>Subject</label>
+        <input type="text" id="m-subject" placeholder="e.g. Physics" />
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="m-type">
+          <option value="notes">📝 Notes / Text</option>
+          <option value="link">🔗 External Link</option>
+          <option value="video">🎬 Video Link</option>
+          <option value="doc">📄 Document Link</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group" id="m-url-group">
+      <label>URL / Link</label>
+      <input type="url" id="m-url" placeholder="https://…" />
+    </div>
+    <div class="form-group">
+      <label>Description / Notes Content</label>
+      <textarea id="m-desc" rows="4" placeholder="Add description or paste notes text…" style="resize:vertical;"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="window.matApp.closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="mat-save-btn" onclick="window.matApp.saveMaterial()">Add Material</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ VIEW MATERIAL MODAL ═══ -->
+<div class="modal-overlay hidden" id="view-modal">
+  <div class="modal" style="max-width:600px;">
+    <button class="modal-close" onclick="window.matApp.closeViewModal()">✕</button>
+    <div class="modal-title" id="view-modal-title"></div>
+    <div id="view-modal-body" style="line-height:1.75;font-size:.9rem;color:var(--text-muted);white-space:pre-wrap;max-height:60vh;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app" class="hidden fade-in">
+  <nav class="navbar">
+    <a href="#" class="navbar-brand" id="back-link">🎓 Smart Attendance</a>
+    <div class="navbar-right">
+      <span class="text-muted text-sm" id="nav-user"></span>
+      <div id="admin-btn-wrap" class="hidden">
+        <button class="btn btn-primary btn-sm" onclick="window.matApp.openModal()">＋ Add Material</button>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="window.matApp.logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="flex-between mb-3" style="flex-wrap:wrap;gap:1rem;">
+      <div>
+        <h1 style="font-size:1.5rem;font-weight:800;">📚 Study Materials</h1>
+        <p class="text-muted text-sm mt-1" id="mat-subtitle">Browse notes, links, and resources shared by faculty.</p>
+      </div>
+      <div>
+        <span class="badge badge-primary" id="mat-count"></span>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-row">
+      <input type="text" id="mat-search" placeholder="🔍 Search materials…" oninput="window.matApp.applyFilters()" />
+      <select id="mat-type-filter" style="width:auto;min-width:140px;" onchange="window.matApp.applyFilters()">
+        <option value="">All Types</option>
+        <option value="notes">📝 Notes</option>
+        <option value="link">🔗 Links</option>
+        <option value="video">🎬 Videos</option>
+        <option value="doc">📄 Docs</option>
+      </select>
+    </div>
+
+    <div style="display:grid;grid-template-columns:180px 1fr;gap:1.5rem;align-items:start;" id="mat-grid">
+      <!-- Subject sidebar -->
+      <div class="card" style="padding:1rem;">
+        <div style="font-size:.75rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.6rem;">Subjects</div>
+        <div class="subject-sidebar" id="subject-sidebar"></div>
+      </div>
+
+      <!-- Materials list -->
+      <div>
+        <div id="mat-alert"></div>
+        <div id="materials-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/materials.js"></script>
+<script>
+  function adjustMatGrid() {
+    const g = document.getElementById('mat-grid');
+    if (!g) return;
+    g.style.gridTemplateColumns = window.innerWidth < 768 ? '1fr' : '180px 1fr';
+  }
+  window.addEventListener('resize', adjustMatGrid);
+  window.addEventListener('load', adjustMatGrid);
+</script>
+</body>
+</html>

@@ -83,5 +83,56 @@ service cloud.firestore {
       ) || isAdmin();
       allow delete: if isAdmin();
     }
+
+    // ── Timetable collection ──────────────────────────────────
+    // Any authenticated user can read the timetable.
+    // Only admins can create/update/delete slots.
+    match /timetable/{slotId} {
+      allow read:  if isAuth();
+      allow write: if isAdmin();
+    }
+
+    // ── Assignments collection ────────────────────────────────
+    // All authenticated users can read assignments.
+    // Only admins can create/edit/delete assignments.
+    // submissionCount update allowed by any authenticated user (for student submit).
+    match /assignments/{assignId} {
+      allow read:   if isAuth();
+      allow create: if isAdmin();
+      allow update: if isAdmin() || (
+        isAuth() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['submissionCount'])
+      );
+      allow delete: if isAdmin();
+    }
+
+    // ── Submissions collection ────────────────────────────────
+    // Students can create and read their own submissions.
+    // Admins can read all submissions.
+    match /submissions/{subId} {
+      allow read: if isAuth() && (
+        resource == null ||
+        request.auth.uid == resource.data.userId ||
+        isAdmin()
+      );
+      allow create: if isAuth() && request.auth.uid == request.resource.data.userId;
+      allow update, delete: if isAdmin();
+    }
+
+    // ── Materials collection ──────────────────────────────────
+    // All authenticated users can read study materials.
+    // Only admins can add/edit/delete materials.
+    match /materials/{matId} {
+      allow read:  if isAuth();
+      allow write: if isAdmin();
+    }
+
+    // ── Exams collection ──────────────────────────────────────
+    // All authenticated users can read exam schedule.
+    // Only admins can create/update/delete exams.
+    match /exams/{examId} {
+      allow read:  if isAuth();
+      allow write: if isAdmin();
+    }
   }
 }
