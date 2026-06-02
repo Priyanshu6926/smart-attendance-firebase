@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assignments – Smart Attendance</title>
+  <meta name="description" content="View and submit assignments. Faculty can post and track submissions." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Assignment card */
+    .assignment-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .assignment-card::before {
+      content:''; position:absolute; left:0; top:0; bottom:0;
+      width:4px; border-radius:4px 0 0 4px;
+    }
+    .assignment-card.status-pending::before  { background: var(--warning); }
+    .assignment-card.status-submitted::before{ background: var(--success); }
+    .assignment-card.status-overdue::before  { background: var(--danger); }
+    .assignment-card:hover {
+      border-color: rgba(79,70,229,.3);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .assignment-meta {
+      display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;
+      font-size:.75rem; color:var(--text-muted); margin-bottom:.5rem;
+    }
+    .assignment-title { font-size:1rem; font-weight:700; margin-bottom:.3rem; }
+    .assignment-desc  { font-size:.85rem; color:var(--text-muted); line-height:1.6; margin-bottom:.875rem; }
+
+    .assignment-footer {
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem;
+    }
+
+    /* Countdown */
+    .due-countdown {
+      font-size:.75rem; font-weight:600;
+      padding:.2rem .7rem; border-radius:999px;
+    }
+    .due-soon    { background:rgba(245,158,11,.15); color:#fcd34d; border:1px solid rgba(245,158,11,.3); }
+    .due-ok      { background:rgba(100,116,139,.1);  color:var(--text-muted); border:1px solid var(--border); }
+    .due-overdue { background:rgba(239,68,68,.12);  color:#fca5a5; border:1px solid rgba(239,68,68,.25); }
+
+    /* Filter pills */
+    .filter-pills { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1.25rem; }
+    .filter-pill {
+      padding:.35rem .9rem; border-radius:999px; font-size:.8rem; font-weight:600;
+      border:1.5px solid var(--border); background:transparent;
+      color:var(--text-muted); cursor:pointer; transition:var(--transition); font-family:inherit;
+    }
+    .filter-pill.active { border-color:var(--primary); background:rgba(79,70,229,.15); color:var(--primary-light); }
+
+    /* Submission list */
+    .submission-item {
+      display:flex; align-items:center; gap:.75rem;
+      padding:.6rem 0; border-bottom:1px solid var(--border);
+    }
+    .submission-item:last-child { border-bottom:none; }
+  </style>
+</head>
+<body>
+
+<div id="global-loader"><div class="loader big-loader"></div>Loading assignments…</div>
+<div id="toast-container"></div>
+
+<!-- ═══ ASSIGNMENT MODAL (Admin) ═══ -->
+<div class="modal-overlay hidden" id="assign-modal">
+  <div class="modal" style="max-width:520px;">
+    <button class="modal-close" onclick="window.assignApp.closeModal()">✕</button>
+    <div class="modal-title" id="assign-modal-title">📋 New Assignment</div>
+    <div id="assign-modal-alert"></div>
+    <div class="form-group">
+      <label>Title</label>
+      <input type="text" id="a-title" placeholder="e.g. Lab Report – Experiment 5" />
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+      <div class="form-group">
+        <label>Subject</label>
+        <input type="text" id="a-subject" placeholder="e.g. Physics" />
+      </div>
+      <div class="form-group">
+        <label>Due Date</label>
+        <input type="date" id="a-due" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Description / Instructions</label>
+      <textarea id="a-desc" rows="4" placeholder="Describe the assignment details…" style="resize:vertical;"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Max Marks (optional)</label>
+      <input type="number" id="a-marks" placeholder="e.g. 20" min="0" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="window.assignApp.closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="assign-save-btn" onclick="window.assignApp.saveAssignment()">Post Assignment</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SUBMISSIONS MODAL (Admin) ═══ -->
+<div class="modal-overlay hidden" id="submissions-modal">
+  <div class="modal" style="max-width:540px;">
+    <button class="modal-close" onclick="window.assignApp.closeSubModal()">✕</button>
+    <div class="modal-title" id="sub-modal-title">📊 Submissions</div>
+    <div id="sub-modal-body"></div>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app" class="hidden fade-in">
+  <nav class="navbar">
+    <a href="#" class="navbar-brand" id="back-link">🎓 Smart Attendance</a>
+    <div class="navbar-right">
+      <span class="text-muted text-sm" id="nav-user"></span>
+      <div id="admin-btn-wrap" class="hidden">
+        <button class="btn btn-primary btn-sm" onclick="window.assignApp.openModal()">＋ New Assignment</button>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="window.assignApp.logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="flex-between mb-2" style="flex-wrap:wrap;gap:1rem;">
+      <div>
+        <h1 style="font-size:1.5rem;font-weight:800;">📋 Assignments</h1>
+        <p class="text-muted text-sm mt-1" id="assign-subtitle"></p>
+      </div>
+      <div id="stats-row-assign" style="display:flex;gap:.75rem;flex-wrap:wrap;"></div>
+    </div>
+
+    <!-- Filter pills -->
+    <div class="filter-pills">
+      <button class="filter-pill active" data-filter="all"       onclick="window.assignApp.setFilter('all')">All</button>
+      <button class="filter-pill"        data-filter="pending"   onclick="window.assignApp.setFilter('pending')">⏳ Pending</button>
+      <button class="filter-pill"        data-filter="submitted" onclick="window.assignApp.setFilter('submitted')">✅ Submitted</button>
+      <button class="filter-pill"        data-filter="overdue"   onclick="window.assignApp.setFilter('overdue')">❌ Overdue</button>
+    </div>
+
+    <!-- Assignments list -->
+    <div id="assign-alert"></div>
+    <div id="assignments-list">
+      <p class="text-center text-muted" style="padding:3rem;">Loading…</p>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/assignments.js"></script>
+</body>
+</html>
