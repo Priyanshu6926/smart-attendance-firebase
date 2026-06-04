@@ -134,5 +134,68 @@ service cloud.firestore {
       allow read:  if isAuth();
       allow write: if isAdmin();
     }
+
+    // ── Fees collection ───────────────────────────────────────
+    // Students can read their own fee records.
+    // Only admins can create/update/delete fee records.
+    match /fees/{feeId} {
+      allow read: if isAuth() && (
+        resource == null ||
+        request.auth.uid == resource.data.studentId ||
+        isAdmin()
+      );
+      allow write: if isAdmin();
+    }
+
+    // ── Events collection ─────────────────────────────────────
+    // All authenticated users can read events.
+    // Only admins can create/delete events.
+    // Any authenticated user can update registrationCount (for registration).
+    match /events/{eventId} {
+      allow read:   if isAuth();
+      allow create: if isAdmin();
+      allow update: if isAdmin() || (
+        isAuth() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['registrationCount'])
+      );
+      allow delete: if isAdmin();
+    }
+
+    // ── Event Registrations collection ────────────────────────
+    // Students can create and read their own registrations.
+    // Admins can read all registrations.
+    match /eventRegistrations/{regId} {
+      allow read: if isAuth() && (
+        resource == null ||
+        request.auth.uid == resource.data.userId ||
+        isAdmin()
+      );
+      allow create: if isAuth() && request.auth.uid == request.resource.data.userId;
+      allow delete: if isAuth() && (
+        request.auth.uid == resource.data.userId || isAdmin()
+      );
+    }
+
+    // ── Books collection ──────────────────────────────────────
+    // All authenticated users can read books.
+    // Only admins can add/edit/delete books.
+    match /books/{bookId} {
+      allow read:  if isAuth();
+      allow write: if isAdmin();
+    }
+
+    // ── Book Issues collection ────────────────────────────────
+    // Students can read their own issue records.
+    // Admins can create issues and mark returns.
+    match /bookIssues/{issueId} {
+      allow read: if isAuth() && (
+        resource == null ||
+        request.auth.uid == resource.data.userId ||
+        isAdmin()
+      );
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
   }
 }

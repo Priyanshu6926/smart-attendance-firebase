@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Library – Smart Attendance</title>
+  <meta name="description" content="Library book tracker — browse books, check availability, and manage issues." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Book card */
+    .book-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.25rem 1.5rem;
+      transition: var(--transition);
+    }
+    .book-card:hover { border-color: rgba(79,70,229,.3); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+
+    .book-spine {
+      width: 6px; height: 100%; min-height: 70px;
+      border-radius: 4px; flex-shrink: 0;
+    }
+
+    .book-card-inner { display:flex; gap:1rem; align-items:flex-start; }
+    .book-cover {
+      width: 52px; height: 68px; border-radius: 8px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .book-info { flex:1; min-width:0; }
+    .book-title  { font-size:.95rem; font-weight:800; margin-bottom:.15rem; }
+    .book-author { font-size:.78rem; color:var(--text-muted); margin-bottom:.5rem; }
+    .book-meta   { display:flex; gap:.6rem; flex-wrap:wrap; font-size:.72rem; align-items:center; }
+
+    /* Availability badge */
+    .avail-available { background:rgba(16,185,129,.15); color:#6ee7b7; border:1px solid rgba(16,185,129,.3); }
+    .avail-limited   { background:rgba(245,158,11,.15); color:#fcd34d; border:1px solid rgba(245,158,11,.3); }
+    .avail-issued    { background:rgba(239,68,68,.12);  color:#fca5a5; border:1px solid rgba(239,68,68,.25); }
+    .avail-badge {
+      display:inline-block; padding:.2rem .65rem; border-radius:999px;
+      font-size:.7rem; font-weight:700;
+    }
+
+    /* Issue record */
+    .issue-record {
+      display:flex; align-items:center; gap:.75rem;
+      padding:.7rem 0; border-bottom:1px solid var(--border);
+    }
+    .issue-record:last-child { border-bottom:none; }
+    .overdue-highlight { background:rgba(239,68,68,.06); border-radius:var(--radius-xs); padding:.4rem .75rem; margin:-.4rem -.75rem; }
+
+    /* Book color pool */
+    .book-color-0 { background:rgba(79,70,229,.2);   }
+    .book-color-1 { background:rgba(6,182,212,.2);   }
+    .book-color-2 { background:rgba(16,185,129,.18); }
+    .book-color-3 { background:rgba(245,158,11,.18); }
+    .book-color-4 { background:rgba(239,68,68,.15);  }
+    .book-color-5 { background:rgba(139,92,246,.2);  }
+    .book-color-6 { background:rgba(236,72,153,.15); }
+
+    /* Tab bar */
+    .lib-tabs { display:flex; gap:.5rem; margin-bottom:1.25rem; border-bottom:1px solid var(--border); padding-bottom:.5rem; }
+    .lib-tab {
+      padding:.45rem 1rem; border-radius:var(--radius-xs); font-size:.82rem; font-weight:600;
+      border:none; background:transparent; color:var(--text-muted);
+      cursor:pointer; transition:var(--transition); font-family:inherit;
+    }
+    .lib-tab.active { background:rgba(79,70,229,.15); color:var(--primary-light); }
+
+    /* Books grid */
+    .books-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1rem; }
+  </style>
+</head>
+<body>
+
+<div id="global-loader"><div class="loader big-loader"></div>Loading library…</div>
+<div id="toast-container"></div>
+
+<!-- ═══ ADD BOOK MODAL (Admin) ═══ -->
+<div class="modal-overlay hidden" id="book-modal">
+  <div class="modal" style="max-width:480px;">
+    <button class="modal-close" onclick="window.libApp.closeBookModal()">✕</button>
+    <div class="modal-title" id="book-modal-title">📚 Add Book</div>
+    <div id="book-modal-alert"></div>
+    <div class="form-group">
+      <label>Book Title</label>
+      <input type="text" id="b-title" placeholder="e.g. Introduction to Algorithms" />
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+      <div class="form-group">
+        <label>Author(s)</label>
+        <input type="text" id="b-author" placeholder="e.g. CLRS" />
+      </div>
+      <div class="form-group">
+        <label>Subject / Genre</label>
+        <input type="text" id="b-subject" placeholder="e.g. Computer Science" />
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+      <div class="form-group">
+        <label>Total Copies</label>
+        <input type="number" id="b-total" value="1" min="1" max="100" />
+      </div>
+      <div class="form-group">
+        <label>ISBN (optional)</label>
+        <input type="text" id="b-isbn" placeholder="978-…" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Description (optional)</label>
+      <textarea id="b-desc" rows="2" placeholder="Brief description…" style="resize:vertical;"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="window.libApp.closeBookModal()">Cancel</button>
+      <button class="btn btn-primary" id="book-save-btn" onclick="window.libApp.saveBook()">Add Book</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ISSUE BOOK MODAL (Admin) ═══ -->
+<div class="modal-overlay hidden" id="issue-modal">
+  <div class="modal" style="max-width:440px;">
+    <button class="modal-close" onclick="window.libApp.closeIssueModal()">✕</button>
+    <div class="modal-title" id="issue-modal-title">📤 Issue Book</div>
+    <div id="issue-modal-alert"></div>
+    <div class="form-group">
+      <label>Student</label>
+      <select id="i-student"><option value="">— Select Student —</option></select>
+    </div>
+    <div class="form-group">
+      <label>Return Due Date</label>
+      <input type="date" id="i-due" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="window.libApp.closeIssueModal()">Cancel</button>
+      <button class="btn btn-primary" id="issue-save-btn" onclick="window.libApp.issueBook()">Issue</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ BOOK ISSUES VIEW MODAL ═══ -->
+<div class="modal-overlay hidden" id="issues-view-modal">
+  <div class="modal" style="max-width:520px;">
+    <button class="modal-close" onclick="window.libApp.closeIssuesView()">✕</button>
+    <div class="modal-title" id="issues-view-title">📋 Issued Copies</div>
+    <div id="issues-view-body"></div>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app" class="hidden fade-in">
+  <nav class="navbar">
+    <a href="#" class="navbar-brand" id="back-link">🎓 Smart Attendance</a>
+    <div class="navbar-right">
+      <span class="text-muted text-sm" id="nav-user"></span>
+      <div id="admin-btn-wrap" class="hidden">
+        <button class="btn btn-primary btn-sm" onclick="window.libApp.openBookModal()">＋ Add Book</button>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="window.libApp.logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="flex-between mb-3" style="flex-wrap:wrap;gap:1rem;">
+      <div>
+        <h1 style="font-size:1.5rem;font-weight:800;">📖 Library</h1>
+        <p class="text-muted text-sm mt-1" id="lib-subtitle">Browse and borrow books from the library.</p>
+      </div>
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap;" id="lib-stats-row"></div>
+    </div>
+
+    <!-- Tab bar -->
+    <div class="lib-tabs">
+      <button class="lib-tab active" onclick="window.libApp.setTab('all')">📚 All Books</button>
+      <button class="lib-tab"        onclick="window.libApp.setTab('available')">✅ Available</button>
+      <button class="lib-tab"        onclick="window.libApp.setTab('issued')">📤 Issued Out</button>
+      <button class="lib-tab" id="my-books-tab" onclick="window.libApp.setTab('mine')">📗 My Books</button>
+    </div>
+
+    <!-- Search -->
+    <div class="filter-bar mb-3">
+      <input type="text" id="lib-search" placeholder="🔍 Search by title, author, subject…" oninput="window.libApp.applySearch()" />
+    </div>
+
+    <div id="lib-alert"></div>
+    <div class="books-grid" id="books-grid"></div>
+  </div>
+</div>
+
+<script type="module" src="js/library.js"></script>
+</body>
+</html>
