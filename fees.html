@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fee Management – Smart Attendance</title>
+  <meta name="description" content="Track student fee payments, pending dues, and payment history." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Fee status colors */
+    .fee-paid     { background: rgba(16,185,129,.15); border-color: rgba(16,185,129,.3); }
+    .fee-pending  { background: rgba(245,158,11,.12); border-color: rgba(245,158,11,.3); }
+    .fee-partial  { background: rgba(79,70,229,.12);  border-color: rgba(79,70,229,.25); }
+    .fee-overdue  { background: rgba(239,68,68,.12);  border-color: rgba(239,68,68,.3); }
+
+    /* Student fee card (admin overview) */
+    .fee-student-card {
+      display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+      padding: 1rem 1.25rem;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); transition: var(--transition);
+    }
+    .fee-student-card:hover { border-color: rgba(79,70,229,.3); transform: translateX(3px); }
+
+    .fee-avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; font-weight: 800; color: #fff; flex-shrink: 0;
+    }
+
+    /* Fee summary stats */
+    .fee-stat-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr));
+      gap: 1rem; margin-bottom: 1.5rem;
+    }
+    .fee-stat-card {
+      padding: 1.25rem; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); text-align: center;
+    }
+    .fee-stat-value { font-size: 1.5rem; font-weight: 900; margin-bottom: .2rem; }
+    .fee-stat-label { font-size: .75rem; color: var(--text-muted); }
+
+    /* Payment history timeline */
+    .timeline-item {
+      display: flex; gap: 1rem; align-items: flex-start;
+      padding: .75rem 0; border-bottom: 1px solid var(--border);
+    }
+    .timeline-item:last-child { border-bottom: none; }
+    .timeline-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      flex-shrink: 0; margin-top: .35rem;
+    }
+
+    /* Progress bar for partial payment */
+    .fee-progress-wrap {
+      flex: 1; min-width: 100px;
+    }
+
+    /* Amount input row */
+    .fee-form-row {
+      display: grid; grid-template-columns: 1fr 1fr 1fr auto;
+      gap: .75rem; align-items: end;
+    }
+    @media(max-width:640px) { .fee-form-row { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+
+<div id="global-loader"><div class="loader big-loader"></div>Loading fee records…</div>
+<div id="toast-container"></div>
+
+<!-- ═══ ADD / EDIT FEE MODAL ═══ -->
+<div class="modal-overlay hidden" id="fee-modal">
+  <div class="modal" style="max-width:520px;">
+    <button class="modal-close" onclick="window.feeApp.closeModal()">✕</button>
+    <div class="modal-title" id="fee-modal-title">💰 Record Fee Payment</div>
+    <div id="fee-modal-alert"></div>
+
+    <div class="form-group" id="student-select-wrap">
+      <label>Student</label>
+      <select id="f-student">
+        <option value="">— Select Student —</option>
+      </select>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+      <div class="form-group">
+        <label>Fee Type</label>
+        <select id="f-type">
+          <option value="Tuition Fee">Tuition Fee</option>
+          <option value="Hostel Fee">Hostel Fee</option>
+          <option value="Exam Fee">Exam Fee</option>
+          <option value="Library Fee">Library Fee</option>
+          <option value="Lab Fee">Lab Fee</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Semester / Year</label>
+        <input type="text" id="f-semester" placeholder="e.g. Sem 5 / 2024-25" />
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+      <div class="form-group">
+        <label>Total Amount (₹)</label>
+        <input type="number" id="f-total" placeholder="e.g. 50000" min="0" oninput="window.feeApp.calcPartial()" />
+      </div>
+      <div class="form-group">
+        <label>Amount Paid (₹)</label>
+        <input type="number" id="f-paid" placeholder="e.g. 25000" min="0" oninput="window.feeApp.calcPartial()" />
+      </div>
+    </div>
+
+    <div id="partial-preview" class="hidden" style="margin-bottom:1rem;">
+      <div class="flex-between text-sm mb-1">
+        <span class="text-muted">Payment progress</span>
+        <span id="partial-pct" style="font-weight:700;"></span>
+      </div>
+      <div class="progress-bar-wrapper">
+        <div class="progress-bar-fill" id="partial-bar" style="width:0%;"></div>
+      </div>
+      <div class="text-muted text-xs mt-1">Remaining: ₹<span id="partial-remaining"></span></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+      <div class="form-group">
+        <label>Status</label>
+        <select id="f-status">
+          <option value="Paid">✅ Paid</option>
+          <option value="Pending">⏳ Pending</option>
+          <option value="Partial">🔵 Partial</option>
+          <option value="Overdue">❌ Overdue</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Due Date</label>
+        <input type="date" id="f-due" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Remarks (optional)</label>
+      <input type="text" id="f-remarks" placeholder="e.g. Paid via DD, waiver applied…" />
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="window.feeApp.closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="fee-save-btn" onclick="window.feeApp.saveFee()">Save Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app" class="hidden fade-in">
+  <nav class="navbar">
+    <a href="#" class="navbar-brand" id="back-link">🎓 Smart Attendance</a>
+    <div class="navbar-right">
+      <span class="text-muted text-sm" id="nav-user"></span>
+      <div id="admin-btn-wrap" class="hidden">
+        <button class="btn btn-primary btn-sm" onclick="window.feeApp.openModal()">＋ Record Payment</button>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="window.feeApp.logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="flex-between mb-3" style="flex-wrap:wrap;gap:1rem;">
+      <div>
+        <h1 style="font-size:1.5rem;font-weight:800;">💰 Fee Management</h1>
+        <p class="text-muted text-sm mt-1" id="fee-subtitle">Track student fee payments and dues.</p>
+      </div>
+      <div id="export-btn-wrap" class="hidden">
+        <button class="btn btn-outline btn-sm" onclick="window.feeApp.exportCSV()">⬇️ Export CSV</button>
+      </div>
+    </div>
+
+    <!-- Summary stats (admin) -->
+    <div class="fee-stat-grid" id="fee-stats"></div>
+
+    <!-- Filter bar -->
+    <div class="card mb-3" style="padding:1rem 1.25rem;">
+      <div class="filter-bar">
+        <input type="text" id="fee-search"  placeholder="🔍 Search student…"   oninput="window.feeApp.applyFilters()" />
+        <select id="fee-status-f" onchange="window.feeApp.applyFilters()">
+          <option value="">All Status</option>
+          <option value="Paid">✅ Paid</option>
+          <option value="Pending">⏳ Pending</option>
+          <option value="Partial">🔵 Partial</option>
+          <option value="Overdue">❌ Overdue</option>
+        </select>
+        <select id="fee-type-f" onchange="window.feeApp.applyFilters()">
+          <option value="">All Types</option>
+          <option value="Tuition Fee">Tuition Fee</option>
+          <option value="Hostel Fee">Hostel Fee</option>
+          <option value="Exam Fee">Exam Fee</option>
+          <option value="Library Fee">Library Fee</option>
+          <option value="Lab Fee">Lab Fee</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="window.feeApp.clearFilters()">✕ Clear</button>
+      </div>
+    </div>
+
+    <!-- Records count -->
+    <div class="flex-between mb-2">
+      <span class="text-muted text-sm" id="fee-count"></span>
+    </div>
+
+    <!-- Fee records -->
+    <div id="fee-alert"></div>
+    <div id="fee-list" style="display:flex;flex-direction:column;gap:.75rem;"></div>
+  </div>
+</div>
+
+<script type="module" src="js/fees.js"></script>
+</body>
+</html>
