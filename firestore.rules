@@ -197,5 +197,49 @@ service cloud.firestore {
       allow update: if isAdmin();
       allow delete: if isAdmin();
     }
+
+    // ── Announcements collection ──────────────────────────────
+    // All authenticated users can read announcements.
+    // Only admins can create/delete announcements.
+    // Any authenticated user can update readCount (for mark-as-read).
+    match /announcements/{annId} {
+      allow read:   if isAuth();
+      allow create: if isAdmin();
+      allow update: if isAdmin() || (
+        isAuth() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readCount'])
+      );
+      allow delete: if isAdmin();
+    }
+
+    // ── Announcement Reads collection ─────────────────────────
+    // Students can create their own read records.
+    // Admins can read all read records.
+    match /announcementReads/{readId} {
+      allow read: if isAuth() && (
+        resource == null ||
+        request.auth.uid == resource.data.userId ||
+        isAdmin()
+      );
+      allow create: if isAuth() && request.auth.uid == request.resource.data.userId;
+      allow delete: if isAdmin();
+    }
+
+    // ── Leaves collection ─────────────────────────────────────
+    // Students can create and read their own applications.
+    // Admins can read all, approve/reject (update status + remarks).
+    match /leaves/{leaveId} {
+      allow read: if isAuth() && (
+        resource == null ||
+        request.auth.uid == resource.data.studentId ||
+        isAdmin()
+      );
+      allow create: if isAuth() && request.auth.uid == request.resource.data.studentId;
+      allow update: if isAdmin();
+      allow delete: if isAuth() && (
+        request.auth.uid == resource.data.studentId ||
+        isAdmin()
+      );
+    }
   }
 }
