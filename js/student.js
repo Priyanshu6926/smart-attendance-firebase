@@ -428,6 +428,17 @@ window.studentApp = {
     if (unsubNotifs)     unsubNotifs();
     await signOut(auth);
     window.location.href = 'login.html';
+  },
+
+  openMenu() {
+    document.getElementById('nav-menu').classList.add('open');
+    document.getElementById('nav-overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  },
+  closeMenu() {
+    document.getElementById('nav-menu').classList.remove('open');
+    document.getElementById('nav-overlay').classList.remove('open');
+    document.body.style.overflow = '';
   }
 };
 

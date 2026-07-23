@@ -150,6 +150,35 @@
 
 <!-- ═══ APP ═══ -->
 <div id="app" class="hidden fade-in">
+  <!-- Mobile overlay + slide menu -->
+  <div class="nav-mobile-overlay" id="nav-overlay" onclick="window.adminApp.closeMenu()"></div>
+  <div class="nav-mobile-menu" id="nav-menu">
+    <div class="nav-mobile-header">
+      <span class="nav-mobile-title">🛡️ Admin Panel</span>
+      <button class="nav-mobile-close" onclick="window.adminApp.closeMenu()">✕</button>
+    </div>
+    <div class="nav-mobile-section-label">Smart Features</div>
+    <a href="announcements.html" class="nav-mobile-link"><span class="nav-link-icon">📣</span> Notices</a>
+    <a href="analytics.html"    class="nav-mobile-link"><span class="nav-link-icon">📊</span> Analytics</a>
+    <a href="leave.html"        class="nav-mobile-link"><span class="nav-link-icon">🏖️</span> Leave Management</a>
+    <div class="nav-mobile-section-label">Academic</div>
+    <a href="timetable.html"   class="nav-mobile-link"><span class="nav-link-icon">🗓️</span> Schedule</a>
+    <a href="assignments.html" class="nav-mobile-link"><span class="nav-link-icon">📋</span> Assignments</a>
+    <a href="materials.html"   class="nav-mobile-link"><span class="nav-link-icon">📚</span> Study Notes</a>
+    <a href="exams.html"       class="nav-mobile-link"><span class="nav-link-icon">📅</span> Exam Schedule</a>
+    <a href="marks.html"       class="nav-mobile-link"><span class="nav-link-icon">📝</span> Marks</a>
+    <a href="report.html"      class="nav-mobile-link"><span class="nav-link-icon">📄</span> Report Cards</a>
+    <a href="leaderboard.html" class="nav-mobile-link"><span class="nav-link-icon">🏆</span> Leaderboard</a>
+    <div class="nav-mobile-section-label">Administrative</div>
+    <a href="fees.html"    class="nav-mobile-link"><span class="nav-link-icon">💰</span> Fee Management</a>
+    <a href="events.html"  class="nav-mobile-link"><span class="nav-link-icon">🎪</span> Events</a>
+    <a href="library.html" class="nav-mobile-link"><span class="nav-link-icon">📖</span> Library</a>
+    <a href="idcard.html"  class="nav-mobile-link"><span class="nav-link-icon">🪪</span> ID Cards</a>
+    <div class="nav-mobile-section-label">Account</div>
+    <a href="profile.html" class="nav-mobile-link"><span class="nav-link-icon">👤</span> Profile</a>
+    <button class="btn btn-danger btn-sm" style="margin-top:.5rem;" onclick="window.adminApp.logout()">Logout</button>
+  </div>
+
   <nav class="navbar">
     <a href="index.html" class="navbar-brand">🛡️ Admin Panel</a>
     <div class="navbar-right">
@@ -172,6 +201,9 @@
       <a href="profile.html"     class="btn btn-outline btn-sm">👤 Profile</a>
       <button class="btn btn-danger btn-sm" onclick="window.adminApp.logout()">Logout</button>
     </div>
+    <button class="nav-hamburger" onclick="window.adminApp.openMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
   </nav>
 
   <div class="page-wrapper">
