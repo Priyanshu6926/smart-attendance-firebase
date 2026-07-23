@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 – Page Not Found | Smart Attendance</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔍</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body { display:flex; align-items:center; justify-content:center; min-height:100vh; text-align:center; }
+    .err-code {
+      font-size: clamp(6rem, 20vw, 12rem); font-weight: 900; line-height: 1;
+      background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      opacity: .25; user-select: none;
+    }
+    .err-wrap { max-width: 480px; padding: 2rem; }
+    .err-emoji { font-size: 4rem; margin-bottom: 1rem; animation: float 3s ease-in-out infinite; }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+    .err-title { font-size: 1.75rem; font-weight: 900; margin-bottom: .75rem; }
+    .err-desc  { color: var(--text-muted); margin-bottom: 2rem; line-height: 1.6; }
+    .err-links { display:flex; gap:.75rem; justify-content:center; flex-wrap:wrap; }
+  </style>
+</head>
+<body>
+  <div class="err-wrap">
+    <div class="err-code">404</div>
+    <div class="err-emoji">🔍</div>
+    <div class="err-title">Page Not Found</div>
+    <p class="err-desc">The page you're looking for doesn't exist or has been moved.</p>
+    <div class="err-links">
+      <a href="index.html"   class="btn btn-primary">🏠 Go Home</a>
+      <a href="login.html"   class="btn btn-outline">🔐 Login</a>
+      <a href="student.html" class="btn btn-outline">🎓 Dashboard</a>
+    </div>
+  </div>
+</body>
+</html>
