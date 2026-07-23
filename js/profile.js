@@ -53,7 +53,19 @@ async function initProfile() {
   document.getElementById('profile-avatar').textContent  = initials;
   document.getElementById('profile-name').textContent    = currentUser.name || '—';
   document.getElementById('profile-email').textContent   = currentUser.email || '—';
-  document.getElementById('edit-name').value             = currentUser.name || '';
+  document.getElementById('edit-name').value             = currentUser.name  || '';
+
+  // New academic fields
+  if (currentUser.branch) {
+    document.getElementById('info-branch').textContent = currentUser.branch;
+    document.getElementById('edit-branch').value = currentUser.branch;
+  } else { document.getElementById('info-branch-row')?.classList.add('hidden'); }
+  if (currentUser.year) {
+    document.getElementById('info-year').textContent = currentUser.year;
+    document.getElementById('edit-year').value = currentUser.year;
+  } else { document.getElementById('info-year-row')?.classList.add('hidden'); }
+  if (currentUser.bio)   document.getElementById('edit-bio').value   = currentUser.bio;
+  if (currentUser.phone) document.getElementById('edit-phone').value = currentUser.phone;
 
   // Role badge
   const roleBadge = document.getElementById('profile-role-badge');
@@ -169,44 +181,56 @@ async function loadRecentActivity() {
   }
 }
 
-// ── Save Name ─────────────────────────────────────────────────
-async function saveName() {
-  const name = document.getElementById('edit-name').value.trim();
+// ── Save Profile (all fields) ─────────────────────────────────
+async function saveProfile() {
+  const name   = document.getElementById('edit-name').value.trim();
+  const branch = document.getElementById('edit-branch').value.trim();
+  const year   = document.getElementById('edit-year').value;
+  const bio    = document.getElementById('edit-bio').value.trim();
+  const phone  = document.getElementById('edit-phone').value.trim();
+
   if (!name) {
     editAlert.innerHTML = '<div class="alert alert-error">⚠️ Name cannot be empty.</div>';
     return;
   }
 
-  const btn = document.getElementById('save-name-btn');
+  const btn = document.getElementById('save-profile-btn');
   btn.disabled = true;
-  btn.innerHTML = '<span class="loader"></span>';
+  btn.innerHTML = '<span class="loader"></span> Saving…';
   editAlert.innerHTML = '';
 
   try {
-    // Update Firestore
-    await updateDoc(doc(db, 'users', currentUser.uid), { name });
-    // Update Firebase Auth display name
-    if (currentUser.authUser) {
-      await updateProfile(currentUser.authUser, { displayName: name });
-    }
-    currentUser.name = name;
+    const updates = { name };
+    if (branch) updates.branch = branch;
+    if (year)   updates.year   = year;
+    if (bio)    updates.bio    = bio;
+    if (phone)  updates.phone  = phone;
+
+    await updateDoc(doc(db, 'users', currentUser.uid), updates);
+    if (currentUser.authUser) await updateProfile(currentUser.authUser, { displayName: name });
+
+    // Update in-memory + UI
+    Object.assign(currentUser, updates);
     document.getElementById('profile-name').textContent = name;
     const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
     document.getElementById('profile-avatar').textContent = initials;
-    showToast('Profile name updated!', 'success');
-    editAlert.innerHTML = '<div class="alert alert-success">✅ Name updated successfully.</div>';
+    if (branch) { document.getElementById('info-branch').textContent = branch; document.getElementById('info-branch-row')?.classList.remove('hidden'); }
+    if (year)   { document.getElementById('info-year').textContent   = year;   document.getElementById('info-year-row')?.classList.remove('hidden'); }
+
+    showToast('Profile updated! ✅', 'success');
+    editAlert.innerHTML = '<div class="alert alert-success">✅ Profile saved successfully.</div>';
     setTimeout(() => { editAlert.innerHTML = ''; }, 3000);
   } catch (err) {
     editAlert.innerHTML = `<div class="alert alert-error">❌ ${err.message}</div>`;
-    showToast('Failed to update name.', 'error');
+    showToast('Failed to save profile.', 'error');
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Save';
+    btn.textContent = 'Save Changes';
   }
 }
 
 // ── Public API ────────────────────────────────────────────────
-window.profileApp = { saveName };
+window.profileApp = { saveProfile };
 
 // ── Utility ───────────────────────────────────────────────────
 function formatDateDisplay(dateStr) {
