@@ -242,7 +242,8 @@
   </h1>
 
   <p class="hero-desc">
-    A full-stack attendance platform built with Firebase — real-time tracking, role-based dashboards, analytics, and instant session control for faculty and students.
+    A full-stack school management platform — real-time attendance, marks, analytics, library,
+    leave management, events, fee tracking and more. Built with Firebase on zero backend.
   </p>
 
   <div class="hero-actions">
@@ -256,16 +257,16 @@
 
   <div class="hero-stats">
     <div class="hero-stat">
+      <div class="hero-stat-num">20+</div>
+      <div class="hero-stat-label">Features</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">11</div>
+      <div class="hero-stat-label">Firestore Collections</div>
+    </div>
+    <div class="hero-stat">
       <div class="hero-stat-num">Real‑time</div>
       <div class="hero-stat-label">Live Updates</div>
-    </div>
-    <div class="hero-stat">
-      <div class="hero-stat-num">Role‑based</div>
-      <div class="hero-stat-label">Access Control</div>
-    </div>
-    <div class="hero-stat">
-      <div class="hero-stat-num">Firebase</div>
-      <div class="hero-stat-label">Powered BaaS</div>
     </div>
     <div class="hero-stat">
       <div class="hero-stat-num">Zero</div>
@@ -277,39 +278,99 @@
 <!-- ═══════════ FEATURES ═══════════ -->
 <section class="section" id="features">
   <div class="section-label">What's included</div>
-  <h2 class="section-heading">Everything you need for<br/><span class="gradient-text">smart attendance</span></h2>
-  <p class="section-sub">Built with real-world production patterns — role-based auth, live Firestore listeners, and a full analytics suite.</p>
+  <h2 class="section-heading">20+ modules in one platform<br/><span class="gradient-text">built for real college life</span></h2>
+  <p class="section-sub">Every feature you'd find in a commercial ERP — but open-source, Firebase-native, and built from scratch.</p>
 
   <div class="features-grid">
     <div class="feature-card">
       <span class="feature-icon">🔐</span>
-      <div class="feature-title">Role-Based Authentication</div>
-      <p class="feature-desc">Separate dashboards for Students and Admins (Faculty). Secure login with Firebase Auth and passcode-protected admin signup.</p>
+      <div class="feature-title">Role-Based Auth</div>
+      <p class="feature-desc">Separate dashboards for Students and Admins. Secure Firebase Auth with passcode-protected admin signup and forgot-password flow.</p>
     </div>
     <div class="feature-card">
       <span class="feature-icon">📡</span>
-      <div class="feature-title">Real-Time Session Control</div>
-      <p class="feature-desc">Admins open/close attendance sessions live. Students instantly see the session status update without refreshing the page.</p>
+      <div class="feature-title">Live Attendance Sessions</div>
+      <p class="feature-desc">Admin opens a session — students click one button to mark present. Real-time sync via Firestore <code>onSnapshot</code>. No refresh needed.</p>
     </div>
     <div class="feature-card">
       <span class="feature-icon">📊</span>
-      <div class="feature-title">Analytics Dashboard</div>
-      <p class="feature-desc">Subject-wise attendance charts, weekly trends, top-attendee lists, and CSV export for offline reporting.</p>
+      <div class="feature-title">Advanced Analytics</div>
+      <p class="feature-desc">Chart.js powered: attendance trend line, distribution donut, subject bar chart, marks-vs-attendance scatter plot. Smart AI-style insights panel.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📝</span>
+      <div class="feature-title">Marks & Report Cards</div>
+      <p class="feature-desc">Admin enters marks per subject/exam type. System auto-calculates grade (O/A+/A…F), SGPA-style summary, and generates a printable report card.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🏆</span>
+      <div class="feature-title">Leaderboard</div>
+      <p class="feature-desc">Gold/Silver/Bronze ranked top-10 students by weighted score (60% attendance + 40% marks). Auto-updates in real time as data changes.</p>
     </div>
     <div class="feature-card">
       <span class="feature-icon">🗓️</span>
-      <div class="feature-title">Calendar View</div>
-      <p class="feature-desc">Students can visualise their attendance month by month — green for present, red for absent — with at-a-glance clarity.</p>
+      <div class="feature-title">Timetable & Schedule</div>
+      <p class="feature-desc">Admin creates a weekly class schedule per day. Students see a day-view or full-week grid. Upcoming class highlighted automatically.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📋</span>
+      <div class="feature-title">Assignment Tracker</div>
+      <p class="feature-desc">Admin posts assignments with due dates. Students submit a note and status is tracked. Overdue highlighted in red automatically.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📚</span>
+      <div class="feature-title">Study Materials</div>
+      <p class="feature-desc">Admin uploads notes, videos, and links categorised by subject and type. Students filter and access resources in one click.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📅</span>
+      <div class="feature-title">Exam Schedule</div>
+      <p class="feature-desc">Post upcoming exams with venue and type. Live countdown timers. Students see exam status: Upcoming / Ongoing / Completed.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📣</span>
+      <div class="feature-title">Notice Board</div>
+      <p class="feature-desc">Admin posts announcements with Urgent/Important/Info/General priority. Pin critical notices. Students mark as read — tracked with read receipts.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🏖️</span>
+      <div class="feature-title">Leave Management</div>
+      <p class="feature-desc">Students apply for leave with type, date range, reason. Admin approves/rejects with remarks inline. Semester leave balance tracked automatically.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🎪</span>
+      <div class="feature-title">Events & Registration</div>
+      <p class="feature-desc">Admin creates college events (hackathons, fests, seminars). Students register with one click. Max seat limits and registration deadlines enforced.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📖</span>
+      <div class="feature-title">Library Tracker</div>
+      <p class="feature-desc">Admin manages book inventory, issues copies to students with due dates, marks returns. Overdue books highlighted. Computed availability in real time.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">💰</span>
+      <div class="feature-title">Fee Management</div>
+      <p class="feature-desc">Admin tracks tuition fees, hostel, and exam fees per student. Partial payment progress bars. Overdue detection. One-click CSV export.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🪪</span>
+      <div class="feature-title">Student ID Card</div>
+      <p class="feature-desc">Generate digital ID cards from Firestore profile. Glassmorphism dark card design with simulated barcode. Print to PDF or download.</p>
     </div>
     <div class="feature-card">
       <span class="feature-icon">🔔</span>
-      <div class="feature-title">Notifications System</div>
-      <p class="feature-desc">Admins can send alerts directly to students. A real-time bell icon shows unread notification count in the navbar.</p>
+      <div class="feature-title">Push Notifications</div>
+      <p class="feature-desc">Admin sends real-time alerts to individual students. Bell icon shows unread count. Students see timestamped notification feed in a dropdown.</p>
     </div>
     <div class="feature-card">
       <span class="feature-icon">⚠️</span>
-      <div class="feature-title">75% Threshold Alerts</div>
-      <p class="feature-desc">Students are automatically warned when their attendance drops below the 75% requirement, subject by subject.</p>
+      <div class="feature-title">At-Risk Detection</div>
+      <p class="feature-desc">Analytics engine identifies students below 75% attendance. Shows exactly how many classes they need to attend to recover — per student.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📄</span>
+      <div class="feature-title">Printable Reports</div>
+      <p class="feature-desc">Combine attendance % + marks into a printable report card with PASS/FAIL result and auto-grade (O, A+, A, B+… F). Admin generates for any student.</p>
     </div>
   </div>
 </section>
@@ -342,7 +403,7 @@
 <!-- ═══════════ FOOTER ═══════════ -->
 <footer>
   <p>Smart Attendance System &nbsp;·&nbsp; Built with ❤️ using Firebase &nbsp;·&nbsp; B.Tech IT Project</p>
-  <p style="margin-top:.4rem;">© 2025 – Real-time Attendance Management</p>
+  <p style="margin-top:.4rem;">© 2026 – Full-Stack College Management System · 20+ Modules · Zero Backend</p>
 </footer>
 
 <div id="toast-container"></div>
