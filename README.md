@@ -1,290 +1,263 @@
-# 🎓 Smart Attendance System
+# 🎓 Smart Attendance & School Management System
 
 <p align="center">
-  <b>A full-stack, real-time attendance management platform built with Firebase</b><br/>
-  Role-based dashboards · Live session control · Analytics & CSV export · Notifications
+  <b>A full-stack, real-time college management platform built entirely with Firebase</b><br/>
+  Role-based dashboards · Live attendance · 20+ modules · Zero backend server
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Firebase-v10-orange?logo=firebase&logoColor=white" alt="Firebase v10"/>
-  <img src="https://img.shields.io/badge/Chart.js-v4-ff6384?logo=chartdotjs&logoColor=white" alt="Chart.js"/>
+  <img src="https://img.shields.io/badge/Chart.js-v4-ff6384?logo=chartdotjs&logoColor=white" alt="Chart.js v4"/>
   <img src="https://img.shields.io/badge/Vanilla_JS-ES_Modules-f7df1e?logo=javascript&logoColor=black" alt="Vanilla JS"/>
   <img src="https://img.shields.io/badge/CSS-Dark_Mode-1a1a2e?logo=css3&logoColor=blue" alt="CSS Dark Mode"/>
-  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License"/>
+  <img src="https://img.shields.io/badge/Firestore-11_Collections-blue?logo=firebase" alt="Firestore"/>
+  <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License"/>
 </p>
 
 ---
 
-## ✨ Features
+## ✨ Feature Overview
 
 ### 🎓 Student Portal
-| Feature | Description |
-|---------|-------------|
-| **One-Click Attendance** | Large circular button — marks present in 1 tap when admin opens a session |
-| **Subject-wise Analytics** | Per-subject attendance % with progress bars and "need X more" deficit hint |
-| **Monthly Calendar** | Interactive month calendar with ✅ Present / ❌ Absent highlights and prev/next navigation |
-| **75% Threshold Alert** | Automatic warning banner when overall attendance drops below 75% |
-| **Circular Ring Progress** | Animated SVG ring showing overall attendance % at a glance |
-| **Notifications** | Real-time bell icon with unread badge — receives alerts from admin |
-| **Full History Table** | Complete log of all attendance records with subject, date, status, and time |
+| Module | Description |
+|--------|-------------|
+| **One-Click Attendance** | Marks present in 1 tap when admin opens a live session — syncs across all devices instantly |
+| **Monthly Calendar** | Interactive attendance calendar with ✅ Present / ❌ Absent highlights, prev/next navigation |
+| **Subject Analytics** | Per-subject attendance % with progress bars and "need X more classes" deficit hint |
+| **75% Threshold Alert** | Auto warning banner when attendance drops below the 75% requirement |
+| **Report Card** | Printable combined attendance + marks report with auto-grade (O/A+/A/B+…F) and PASS/FAIL result |
+| **Leaderboard** | Gold/Silver/Bronze ranked class-wide attendance leaderboard — real-time |
+| **Announcements** | Priority-coded notice board (🚨 Urgent / ⚠️ Important / ℹ️ Info / ✅ General) with read receipts |
+| **Leave Management** | Apply for leave by type, date range, reason. Leave balance tracked against 15-day semester quota |
+| **Timetable** | View weekly class schedule; see today's upcoming classes at a glance |
+| **Assignments** | Track homework deadlines; submit notes; overdue assignments highlighted in red |
+| **Study Materials** | Access notes, video links, and PDFs uploaded by admin, filtered by subject |
+| **Exam Schedule** | Live countdown to next exam; see venue, type, and status (Upcoming/Ongoing/Done) |
+| **Events** | Browse and register for college events (hackathons, fests, seminars) with seat limits |
+| **Library** | See issued books, due dates, and return status |
+| **Fee Status** | View fee types, amounts, status, and due dates; partial payment progress bars |
+| **ID Card** | Generate a digital student ID card — printable glassmorphism design with simulated barcode |
+| **Analytics** | Personal attendance trend, performance insight, and marks-vs-attendance scatter view |
+| **Notifications** | Real-time bell icon with unread badge — receives admin alerts instantly |
+| **Profile** | Manage name, roll number, branch, year, bio, and password |
 
 ### 🛡️ Admin (Faculty) Portal
-| Feature | Description |
-|---------|-------------|
-| **Session Control** | Open/close live attendance sessions with subject and date — students see changes instantly |
-| **Real-time Records** | All attendance records sync live via Firestore `onSnapshot` |
-| **Advanced Filters** | Filter by student name, subject, date, and status (Present/Absent) simultaneously |
-| **CSV Export** | Download filtered attendance data as a clean `.csv` file with one click |
-| **Analytics Dashboard** | Chart.js bar charts: subject-wise attendance % and 7-day weekly trend |
-| **Top Attendees** | Gold/Silver/Bronze ranked leaderboard of top-10 students |
-| **Student Detail Modal** | Per-student attendance breakdown, stats, and recent records in a modal |
-| **Send Notifications** | Push custom alerts directly to individual students in real-time |
-| **CRUD Operations** | Create, edit, and delete any attendance record with duplicate prevention |
+| Module | Description |
+|--------|-------------|
+| **Session Control** | Open/close live attendance sessions with subject and date; students see it immediately |
+| **Real-time Records** | All attendance records sync live via Firestore `onSnapshot`; filter by student/subject/date/status |
+| **CRUD Operations** | Create, edit, delete any attendance record with duplicate prevention |
+| **CSV Export** | Export filtered attendance data as a clean `.csv` with one click |
+| **Analytics Dashboard** | Chart.js: trend line, distribution donut, subject bar, scatter plot, at-risk table with recovery info |
+| **At-Risk Detection** | Identifies students below 75%; shows exactly how many classes needed to recover |
+| **Smart Insights** | 6 rule-based auto-generated observations about class health |
+| **Marks Entry** | Batch marks entry per subject/exam type; auto-grade and SGPA |
+| **Leave Approval** | Inline approve/reject leave applications with remarks; view leave history per student |
+| **Send Notifications** | Push custom alerts directly to individual students in real time |
+| **Announcements** | Post notices with priority; pin urgent ones; see who read and when |
+| **Timetable Management** | Create and edit weekly class schedule |
+| **Assignment Posting** | Create assignments with due dates; track submission status |
+| **Study Materials** | Upload resources by subject and type |
+| **Exam Schedule** | Post exam details with venue, type, date |
+| **Events** | Create events with seat limits, dates, and description; see registrations |
+| **Library** | Manage books, issue to students, track returns, flag overdue |
+| **Fee Management** | Track fee records per student; update payment status; CSV export |
+| **ID Card Generator** | Generate ID cards for any student |
+| **Report Cards** | Select any student and generate their full printable report card |
 
 ### 🔐 Auth & Security
-- Email/password login and registration via Firebase Authentication
-- Role-based access control (Student vs Admin) enforced on both frontend and Firestore Security Rules
+- Email/password login via **Firebase Authentication**
+- Role-based access control (Student vs Admin) enforced in **both frontend and Firestore Security Rules**
 - Admin accounts protected by a server-side passcode
-- Forgot password flow with Firebase email reset links
+- Forgot password flow with Firebase email reset
 - Password visibility toggle on all password fields
 
 ---
 
-## 📸 Screenshots
+## 🗂️ Architecture
 
-> Open the app locally to see the full UI (see [Running Locally](#-running-locally)).
+```
+smart-attendance-firebase/
+├── index.html           # Landing page (public)
+├── login.html           # Auth page
+├── admin.html           # Admin dashboard
+├── student.html         # Student dashboard
+├── analytics.html       # Advanced analytics (Chart.js)
+├── announcements.html   # Notice board
+├── assignments.html     # Assignment tracker
+├── events.html          # Events & registration
+├── exams.html           # Exam schedule
+├── fees.html            # Fee management
+├── idcard.html          # ID card generator
+├── leaderboard.html     # Class leaderboard
+├── leave.html           # Leave management
+├── library.html         # Library tracker
+├── marks.html           # Marks entry & grades
+├── materials.html       # Study materials
+├── profile.html         # User profile
+├── report.html          # Report card
+├── timetable.html       # Class timetable
+├── 404.html             # Error page
+│
+├── css/
+│   └── style.css        # Complete design system (dark mode, CSS variables)
+│
+├── js/
+│   ├── admin.js         # Admin dashboard logic
+│   ├── analytics.js     # Chart.js data engine
+│   ├── announcements.js # Real-time notice board
+│   ├── assignments.js
+│   ├── auth.js          # Login / register flow
+│   ├── events.js
+│   ├── exams.js
+│   ├── fees.js
+│   ├── idcard.js
+│   ├── leaderboard.js
+│   ├── leave.js         # Leave workflow (apply/approve/reject)
+│   ├── library.js
+│   ├── marks.js
+│   ├── materials.js
+│   ├── profile.js
+│   ├── report.js
+│   ├── student.js       # Student dashboard logic
+│   ├── timetable.js
+│   └── toast.js         # Reusable toast notification utility
+│
+├── firebase-config.js   # Firebase SDK initialisation
+├── firestore.rules      # Granular Firestore Security Rules
+├── firestore.indexes.json # Composite index definitions (21 indexes)
+└── firebase.json        # Hosting config with security headers + 404 rewrite
+```
 
-| Landing Page | Student Dashboard | Admin Analytics |
-|---|---|---|
-| Hero section with feature cards | Calendar + subject analytics | Chart.js charts + top attendees |
+### Firestore Collections (11)
+| Collection | Purpose |
+|-----------|---------|
+| `users` | User profiles (role, name, rollNumber, branch, year) |
+| `attendance` | Per-student per-session attendance records |
+| `sessions` | Admin-controlled live attendance sessions |
+| `marks` | Per-student per-subject exam marks |
+| `notifications` | Real-time admin → student push notifications |
+| `announcements` | Priority-tagged notice board posts |
+| `announcementReads` | Read receipt tracking per user per announcement |
+| `leaves` | Leave applications with approval workflow |
+| `eventRegistrations` | Student event registrations |
+| `bookIssues` | Library book issue/return records |
+| `fees` | Fee records per student per fee type |
 
 ---
 
 ## 🛠️ Tech Stack
 
 | Layer | Technology |
-|-------|------------|
-| **Auth** | Firebase Authentication (Email/Password) |
+|-------|-----------|
+| **Auth** | Firebase Authentication (email/password) |
 | **Database** | Cloud Firestore (NoSQL, real-time) |
-| **Hosting** | Firebase Hosting (optional) |
-| **Charts** | Chart.js v4 (via CDN) |
-| **Frontend** | HTML5, Vanilla CSS, ES Modules (no build step!) |
-| **Font** | Inter (Google Fonts) |
-| **Icons** | Emoji-based (no dependency) |
+| **Hosting** | Firebase Hosting |
+| **SDK** | Firebase JS SDK v10 (ES Modules, CDN) |
+| **Charts** | Chart.js v4 (line, donut, bar, scatter) |
+| **Frontend** | Vanilla HTML5, CSS3, JavaScript (ES2022) |
+| **CSS** | Custom design system with CSS variables (dark mode) |
+| **No Framework** | No React, Vue, or Angular — pure Web APIs |
+| **No Build Tool** | No Webpack or Vite — direct ES Module imports |
 
 ---
 
-## 🗄️ Firestore Data Model
-
-```
-Firestore
-├── users/                         ← User profiles
-│   └── {uid}/
-│       ├── uid:          string
-│       ├── name:         string
-│       ├── email:        string
-│       ├── role:         "student" | "admin"
-│       ├── rollNumber:   string   (students only)
-│       └── createdAt:   ISO timestamp
-│
-├── attendance/                    ← Attendance records
-│   └── {autoId}/
-│       ├── userId:       string   → users/{uid}
-│       ├── userName:     string
-│       ├── userEmail:    string
-│       ├── subject:      string
-│       ├── date:         "YYYY-MM-DD"
-│       ├── status:       "Present" | "Absent"
-│       ├── timestamp:    Firestore Timestamp
-│       └── createdBy:   string   (admin uid, if admin created)
-│
-├── settings/
-│   └── attendanceSession/         ← Live session control
-│       ├── isOpen:       boolean
-│       ├── subject:      string
-│       ├── date:         "YYYY-MM-DD"
-│       ├── startedBy:   string
-│       ├── startedAt:   Timestamp
-│       └── stoppedAt:   Timestamp | null
-│
-└── notifications/                 ← Admin → Student alerts
-    └── {autoId}/
-        ├── targetUid:   string   → users/{uid}
-        ├── title:        string
-        ├── message:      string
-        ├── read:         boolean
-        ├── sentBy:       string
-        ├── sentByName:  string
-        └── createdAt:   Timestamp
-```
-
----
-
-## 🏗️ Architecture
-
-```
-Browser (Student)                    Browser (Admin)
-       │                                    │
-       ▼                                    ▼
-  Firebase Auth ──────── Role Check ──── Firebase Auth
-       │                                    │
-       ▼                                    ▼
-  Firestore SDK ◄──── Real-time ──────► Firestore SDK
-  (onSnapshot)       Listeners         (onSnapshot)
-       │                                    │
-       ▼                                    ▼
-  Student Dashboard                  Admin Dashboard
-  • Mark Attendance                  • Session Control
-  • Calendar View                    • CRUD Records
-  • Subject Analytics                • Analytics Charts
-  • Notifications                    • CSV Export
-                                     • Send Notifications
-```
-
-**Architecture Pattern:** BaaS (Backend-as-a-Service) — No traditional server required. Firebase handles authentication, database, and real-time sync.
-
----
-
-## 🚀 Running Locally
+## 🚀 Getting Started
 
 ### Prerequisites
-- A modern browser (Chrome, Firefox, Edge)
-- A Firebase project (see [Firebase Setup](#-firebase-setup))
+- [Node.js](https://nodejs.org/) (for Firebase CLI)
+- A [Firebase project](https://console.firebase.google.com/)
 
-### Option A — VS Code Live Server (Recommended)
-1. Install the **Live Server** extension in VS Code
-2. Open the project folder in VS Code
-3. Right-click `index.html` → **"Open with Live Server"**
-4. Browser opens at `http://127.0.0.1:5500`
-
-### Option B — Python HTTP Server
+### 1. Clone the repo
 ```bash
+git clone https://github.com/Priyanshu6926/smart-attendance-firebase.git
 cd smart-attendance-firebase
-python3 -m http.server 8080
-# Open: http://localhost:8080
 ```
 
-### Option C — Node.js serve
-```bash
-npx serve .
-# Follow the URL shown in terminal
-```
+### 2. Create Firebase project
+1. Go to [Firebase Console](https://console.firebase.google.com/) → New Project
+2. Enable **Authentication** → Email/Password provider
+3. Enable **Cloud Firestore** (production mode)
 
-> ⚠️ **Must be served over HTTP** — ES Modules don't work with `file://` protocol.
-
----
-
-## 🔥 Firebase Setup
-
-### 1. Create Firebase Project
-1. Go to [console.firebase.google.com](https://console.firebase.google.com)
-2. Click **"Add project"** → Enter name → Create
-
-### 2. Enable Authentication
-1. **Authentication** → **Get started** → **Email/Password** → Enable → Save
-
-### 3. Create Firestore Database
-1. **Firestore Database** → **Create database** → **Test mode** → Choose region → Enable
-
-### 4. Deploy Security Rules
-In **Firestore → Rules**, paste the contents of [`firestore.rules`](./firestore.rules) → **Publish**.
-
-### 5. Deploy Composite Indexes
-In **Firestore → Indexes**, create these composite indexes:
-- `attendance`: `userId ASC` + `date DESC`
-- `attendance`: `userId ASC` + `subject ASC` + `date ASC`
-- `notifications`: `targetUid ASC` + `createdAt DESC`
-- `notifications`: `targetUid ASC` + `read ASC`
-
-> Or use the Firebase CLI: `firebase deploy --only firestore:indexes`
-
-### 6. Add Your Config
-1. **Project Settings** → **Your apps** → **Web app** → Register
-2. Copy the config object
-3. Open `firebase-config.js` and replace the placeholder values:
-
+### 3. Configure Firebase
+Edit `firebase-config.js` with your project credentials:
 ```js
 const firebaseConfig = {
-  apiKey:            "YOUR_API_KEY",
-  authDomain:        "YOUR_PROJECT.firebaseapp.com",
-  projectId:         "YOUR_PROJECT_ID",
-  storageBucket:     "YOUR_PROJECT.appspot.com",
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
   messagingSenderId: "YOUR_SENDER_ID",
-  appId:             "YOUR_APP_ID"
+  appId: "YOUR_APP_ID"
 };
 ```
 
----
-
-## 📁 Project Structure
-
+### 4. Deploy Firestore rules & indexes
+```bash
+npm install -g firebase-tools
+firebase login
+firebase use YOUR_PROJECT_ID
+firebase deploy --only firestore
 ```
-smart-attendance-firebase/
-├── index.html              ← Landing page (hero + features)
-├── login.html              ← Login / Sign Up / Forgot Password
-├── student.html            ← Student dashboard
-├── admin.html              ← Admin dashboard
-├── profile.html            ← Shared profile page
-├── firebase-config.js      ← Firebase SDK initialization
-├── firebase.json           ← Firebase project config
-├── firestore.rules         ← Firestore security rules
-├── firestore.indexes.json  ← Composite index definitions
-├── .gitignore
-├── SETUP.md                ← Detailed Firebase setup guide
-├── README.md               ← This file
-├── css/
-│   └── style.css           ← Design system v2 (dark mode, tokens, components)
-└── js/
-    ├── auth.js             ← Login, signup, forgot password
-    ├── student.js          ← Student dashboard logic
-    ├── admin.js            ← Admin dashboard logic
-    ├── profile.js          ← Profile page logic
-    └── toast.js            ← Shared toast notification utility
+
+### 5. Run locally
+```bash
+python3 -m http.server 8080
+# Open http://localhost:8080
+```
+
+### 6. Deploy to Firebase Hosting
+```bash
+firebase deploy --only hosting
 ```
 
 ---
 
-## 🧪 Testing the App
+## 📖 Usage
 
-### Student Flow
-1. Go to `login.html` → Sign Up → **Student** role
-2. Enter name, roll number, email, password → Create account
-3. You land on the **Student Dashboard**
-4. Ask admin to open a session, then click **Mark Present**
-5. Check the calendar, subject analytics, and attendance history
-6. Drop below 75% to see the threshold warning banner
+### First Time Setup
+1. Open the app and click **Get Started**
+2. Register as a **Student** (no passcode needed)
+3. Register as an **Admin** (requires the admin passcode set in Firestore)
+4. Admin logs in → opens an attendance session
+5. Students log in → click the big attendance button to mark present
 
-### Admin Flow
-1. Go to `login.html` → Sign Up → **Admin** role
-2. Enter passcode: `admin123` → Create account
-3. You land on the **Admin Dashboard**
-4. Enter a subject + date → Click **▶ Start** to open a session
-5. Watch student attendance appear in real-time
-6. Go to **📈 Analytics** tab to see charts
-7. Click **⬇ CSV** to download attendance data
-8. Go to **👥 Students** → click **👁 View** on a student → send a notification
+### Admin Workflow
+- Open/Close sessions from the main dashboard
+- Enter marks via **Marks** page
+- Manage leave requests via **Leave** page
+- Post announcements via **Notices** page
+- View at-risk students via **Analytics** page
 
 ---
 
-## 🔒 Security Notes
+## 🏗️ Key Design Decisions
 
-- Admin passcode (`admin123`) is intentionally simple for demo purposes. In production, move this to Firebase Remote Config or a Cloud Function.
-- Firebase config keys (apiKey, etc.) are safe to expose in client-side code — they identify the project, not grant unrestricted access. Firestore Security Rules enforce actual access control.
-- Always deploy your `firestore.rules` before going public.
+| Decision | Rationale |
+|----------|-----------|
+| **No backend server** | Firebase BaaS handles auth + database + hosting — zero infrastructure cost |
+| **ES Modules + CDN** | No build step needed; fast iteration; works with any static host |
+| **Firestore Security Rules** | All access control enforced server-side — frontend JS can't bypass it |
+| **onSnapshot listeners** | Real-time UI without polling; Firestore handles WebSocket connection |
+| **CSS Variables design system** | Consistent theming, easy to modify, no CSS framework dependency |
+| **Role field in Firestore** | Flexible RBAC — role is read server-side via Security Rules, not trusting client claims |
+
+---
+
+## 🔐 Security Notes
+
+- All Firestore rules enforce `isAuth()` before any read/write
+- Students can only read/write their own data (`request.auth.uid == resource.data.userId`)
+- Admins are verified via a `role == 'admin'` check in Firestore (not just client-side)
+- Firebase API key is safe to expose publicly — security is handled by Firestore Rules
+- Security headers configured in `firebase.json`: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`
 
 ---
 
 ## 📄 License
 
-MIT License — free to use, modify, and distribute with attribution.
+MIT — free to use, fork, and build upon.
 
 ---
 
-## 👨‍💻 Author
-
-Built as a B.Tech IT final year project demonstrating:
-- **Firebase BaaS** architecture (Auth + Firestore + Hosting)
-- **Real-time data** with `onSnapshot` listeners
-- **Role-based access control** on both client and database level
-- **Responsive dark-mode UI** without any CSS framework
-- **Production patterns**: duplicate prevention, security rules, composite indexes, CSV export
+<p align="center">Built with ❤️ as a B.Tech IT final project · Firebase · Vanilla JS · No Backend</p>
