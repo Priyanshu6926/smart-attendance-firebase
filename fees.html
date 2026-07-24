@@ -167,10 +167,10 @@
   </nav>
 
   <div class="page-wrapper">
-    <div class="flex-between mb-3" style="flex-wrap:wrap;gap:1rem;">
+    <div class="page-header">
       <div>
-        <h1 style="font-size:1.5rem;font-weight:800;">💰 Fee Management</h1>
-        <p class="text-muted text-sm mt-1" id="fee-subtitle">Track student fee payments and dues.</p>
+        <h1 class="page-header-title">💰 Fee Management</h1>
+        <p class="page-header-sub" id="fee-subtitle">Track student fee payments and dues.</p>
       </div>
       <div id="export-btn-wrap" class="hidden">
         <button class="btn btn-outline btn-sm" onclick="window.feeApp.exportCSV()">⬇️ Export CSV</button>
@@ -181,7 +181,7 @@
     <div class="fee-stat-grid" id="fee-stats"></div>
 
     <!-- Filter bar -->
-    <div class="card mb-3" style="padding:1rem 1.25rem;">
+    <div class="card card-filter mb-3">
       <div class="filter-bar">
         <input type="text" id="fee-search"  placeholder="🔍 Search student…"   oninput="window.feeApp.applyFilters()" />
         <select id="fee-status-f" onchange="window.feeApp.applyFilters()">

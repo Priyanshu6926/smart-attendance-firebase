@@ -1140,7 +1140,165 @@ td {
   flex-shrink: 0;
 }
 
-/* ── Shared: Grade badge ── */
+/* ═══════════════════════════════════════════
+   INNER PAGE — LAYOUT CLEANUP
+   Fixes clutter, spacing, hierarchy across all inner pages
+═══════════════════════════════════════════ */
+
+/* ─ Wider, airier page wrapper ─ */
+.page-wrapper {
+  max-width: 1320px;
+  padding: 2.5rem 2rem;
+}
+@media (max-width: 900px) { .page-wrapper { padding: 1.75rem 1.25rem; } }
+@media (max-width: 640px) { .page-wrapper { padding: 1.25rem 1rem; } }
+
+/* ─ Consistent page-header block ─ */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.page-header-left { display: flex; flex-direction: column; gap: .35rem; }
+.page-header-title {
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+.page-header-sub {
+  font-size: .875rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.page-header-actions {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+/* ─ Section spacing between stacked cards ─ */
+.section-stack { display: flex; flex-direction: column; gap: 1.5rem; }
+.section-stack > .card { margin-bottom: 0 !important; }
+
+/* ─ Cleaner section label inside a card ─ */
+.section-title {
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding-bottom: .75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ─ Filter bar — more breathable ─ */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.filter-bar input,
+.filter-bar select { flex: 1; min-width: 140px; max-width: 260px; }
+.filter-bar .btn { flex-shrink: 0; }
+
+/* ─ Quick-module grid (replaces cramped icon cards) ─ */
+.quick-module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.quick-module-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  padding: 1.25rem .75rem;
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--text-muted);
+  font-size: .8rem;
+  font-weight: 600;
+  transition: var(--transition);
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.quick-module-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(79,70,229,.06) 0%, transparent 60%);
+  opacity: 0;
+  transition: var(--transition);
+}
+.quick-module-card:hover {
+  border-color: rgba(79,70,229,.4);
+  color: var(--primary-light);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(79,70,229,.15);
+}
+.quick-module-card:hover::before { opacity: 1; }
+.quick-module-icon {
+  font-size: 1.65rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 8px rgba(79,70,229,.2));
+}
+.quick-module-label {
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+  text-align: center;
+  color: inherit;
+}
+@media (max-width: 640px) {
+  .quick-module-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: .75rem; }
+  .quick-module-card { padding: 1rem .5rem; }
+  .quick-module-icon { font-size: 1.4rem; }
+}
+
+/* ─ Stat grid — slightly more generous ─ */
+.stat-grid { gap: 1.25rem; }
+.stat-card { padding: 1.5rem 1.25rem; }
+
+/* ─ Spacing helpers ─ */
+.mb-0 { margin-bottom: 0 !important; }
+.mb-4 { margin-bottom: 2rem; }
+.mb-5 { margin-bottom: 2.5rem; }
+.mt-0 { margin-top: 0 !important; }
+.gap-lg { gap: 2rem; }
+
+/* ─ Inner-page navbar back-link ─ */
+.navbar-back {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .82rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: .35rem .6rem;
+  border-radius: var(--radius-xs);
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+.navbar-back:hover { color: var(--primary-light); background: var(--bg-hover); }
+
+/* ── Grade badge ── */
 .grade-badge {
   display: inline-block; padding: .2rem .6rem;
   border-radius: 6px; font-size: .8rem; font-weight: 700;
@@ -1152,3 +1310,7 @@ td {
 .grade-C  { background: rgba(245,158,11,.2);  color: #fcd34d; }
 .grade-D  { background: rgba(249,115,22,.2);  color: #fdba74; }
 .grade-F  { background: rgba(239,68,68,.2);   color: #fca5a5; }
+
+/* ── Card size modifiers ── */
+.card-compact  { padding: 1.1rem 1.4rem; }
+.card-filter   { padding: 1.25rem 1.5rem; }
