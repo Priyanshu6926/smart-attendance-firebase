@@ -8,13 +8,12 @@
 // ============================================================
 
 import { auth, db } from '../firebase-config.js';
-import { onAuthStateChanged, signOut }
-  from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
 import {
   doc, getDoc, collection, query, where, orderBy,
   onSnapshot, addDoc, updateDoc, deleteDoc, getDocs, Timestamp
 } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
 import { showToast } from './toast.js';
+import { checkAuthAndGetProfile, logout } from './common.js';
 
 // ── Constants ─────────────────────────────────────────────────
 const LEAVE_QUOTA = { 'Sick Leave': 10, 'Personal Leave': 5, 'Family Emergency': 3, 'Event / Competition': 4, 'Other': 3 };
@@ -39,11 +38,9 @@ const modalAlert    = document.getElementById('leave-modal-alert');
 const saveBtn       = document.getElementById('leave-save-btn');
 
 // ── Auth guard ────────────────────────────────────────────────
-onAuthStateChanged(auth, async user => {
-  if (!user) { window.location.href = 'login.html'; return; }
-  const snap = await getDoc(doc(db, 'users', user.uid));
-  if (!snap.exists()) { await signOut(auth); window.location.href = 'login.html'; return; }
-  currentUser = { ...snap.data(), uid: user.uid };
+checkAuthAndGetProfile().then(async user => {
+  if (!user) return;
+  currentUser = user;
   currentRole = currentUser.role;
   navUser.textContent = currentUser.name;
   backLink.href = currentRole === 'admin' ? 'admin.html' : 'student.html';
@@ -323,7 +320,7 @@ window.leaveApp = {
   applyFilters, setTab, calcDays,
   openModal, closeModal, submitLeave,
   decide, cancelLeave, exportCSV,
-  async logout() { if (unsubLeaves) unsubLeaves(); await signOut(auth); window.location.href = 'login.html'; }
+  async logout() { await logout([unsubLeaves]); }
 };
 
 // ── Utility ───────────────────────────────────────────────────

@@ -4,13 +4,14 @@
 // ============================================================
 
 import { auth, db } from '../firebase-config.js';
-import { onAuthStateChanged, signOut, updateProfile }
+import { updateProfile }
   from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
 import {
   doc, getDoc, updateDoc, collection, query, where,
   orderBy, limit, getDocs, Timestamp
 } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
 import { showToast } from './toast.js';
+import { checkAuthAndGetProfile, logout } from './common.js';
 
 // ── DOM refs ──────────────────────────────────────────────────
 const loader    = document.getElementById('global-loader');
@@ -24,20 +25,15 @@ let currentUser  = null;
 let currentRole  = null;
 
 // ── Auth guard ────────────────────────────────────────────────
-onAuthStateChanged(auth, async user => {
-  if (!user) { window.location.href = 'login.html'; return; }
-
-  const snap = await getDoc(doc(db, 'users', user.uid));
-  if (!snap.exists()) { await signOut(auth); window.location.href = 'login.html'; return; }
-
-  currentUser = { ...snap.data(), uid: user.uid, authUser: user };
+checkAuthAndGetProfile().then(user => {
+  if (!user) return;
+  currentUser = { ...user, authUser: auth.currentUser };
   currentRole = currentUser.role;
 
   // Set back link destination
   backLink.href = currentRole === 'admin' ? 'admin.html' : 'student.html';
   logoutBtn.addEventListener('click', async () => {
-    await signOut(auth);
-    window.location.href = 'login.html';
+    await logout();
   });
 
   initProfile();

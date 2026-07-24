@@ -14,12 +14,11 @@
 // ============================================================
 
 import { auth, db } from '../firebase-config.js';
-import { onAuthStateChanged, signOut }
-  from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
 import {
   doc, getDoc, collection, query, where, orderBy,
   getDocs, Timestamp
 } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+import { checkAuthAndGetProfile, logout } from './common.js';
 
 // ── Chart.js global defaults ──────────────────────────────────
 Chart.defaults.color          = '#94a3b8';
@@ -45,11 +44,9 @@ const backLink = document.getElementById('back-link');
 const navUser  = document.getElementById('nav-user');
 
 // ── Auth guard ────────────────────────────────────────────────
-onAuthStateChanged(auth, async user => {
-  if (!user) { window.location.href = 'login.html'; return; }
-  const snap = await getDoc(doc(db, 'users', user.uid));
-  if (!snap.exists()) { await signOut(auth); window.location.href = 'login.html'; return; }
-  currentUser = { ...snap.data(), uid: user.uid };
+checkAuthAndGetProfile().then(user => {
+  if (!user) return;
+  currentUser = user;
   currentRole = currentUser.role;
   navUser.textContent = currentUser.name;
   backLink.href = currentRole === 'admin' ? 'admin.html' : 'student.html';
@@ -465,7 +462,7 @@ function destroyAllCharts() { Object.keys(charts).forEach(k => destroyChart(k));
 // ── Public API ─────────────────────────────────────────────────
 window.analyticsApp = {
   setPeriod, refresh,
-  async logout() { await signOut(auth); window.location.href = 'login.html'; }
+  async logout() { await logout(); }
 };
 
 function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }

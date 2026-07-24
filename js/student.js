@@ -5,13 +5,12 @@
 // ============================================================
 
 import { auth, db } from '../firebase-config.js';
-import { onAuthStateChanged, signOut }
-  from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
 import {
   doc, getDoc, collection, addDoc, query, where, orderBy,
   onSnapshot, Timestamp, getDocs, updateDoc
 } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
 import { showToast } from './toast.js';
+import { checkAuthAndGetProfile, logout } from './common.js';
 
 // ── DOM refs ──────────────────────────────────────────────────
 const loader        = document.getElementById('global-loader');
@@ -59,13 +58,9 @@ function startClock() {
 }
 
 // ── Auth guard ────────────────────────────────────────────────
-onAuthStateChanged(auth, async user => {
-  if (!user) { window.location.href = 'login.html'; return; }
-  const snap = await getDoc(doc(db, 'users', user.uid));
-  if (!snap.exists() || snap.data().role !== 'student') {
-    await signOut(auth); window.location.href = 'login.html'; return;
-  }
-  currentUser = { ...snap.data(), uid: user.uid };
+checkAuthAndGetProfile('student').then(user => {
+  if (!user) return;
+  currentUser = user;
   initDashboard();
 });
 
@@ -423,11 +418,7 @@ window.studentApp = {
   },
 
   async logout() {
-    if (unsubAttendance) unsubAttendance();
-    if (unsubSession)    unsubSession();
-    if (unsubNotifs)     unsubNotifs();
-    await signOut(auth);
-    window.location.href = 'login.html';
+    await logout([unsubAttendance, unsubSession, unsubNotifs]);
   },
 
   openMenu() {

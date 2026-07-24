@@ -5,11 +5,10 @@
 // ============================================================
 
 import { auth, db } from '../firebase-config.js';
-import { onAuthStateChanged, signOut }
-  from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
 import {
   doc, getDoc, collection, query, where, getDocs
 } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+import { checkAuthAndGetProfile, logout } from './common.js';
 
 // ── DOM refs ──────────────────────────────────────────────────
 const loader   = document.getElementById('global-loader');
@@ -23,11 +22,9 @@ let currentRole = null;
 let isDark      = true;
 
 // ── Auth guard ────────────────────────────────────────────────
-onAuthStateChanged(auth, async user => {
-  if (!user) { window.location.href = 'login.html'; return; }
-  const snap = await getDoc(doc(db, 'users', user.uid));
-  if (!snap.exists()) { await signOut(auth); window.location.href = 'login.html'; return; }
-  currentUser = { ...snap.data(), uid: user.uid };
+checkAuthAndGetProfile().then(async user => {
+  if (!user) return;
+  currentUser = user;
   currentRole = currentUser.role;
   navUser.textContent = currentUser.name;
   backLink.href = currentRole === 'admin' ? 'admin.html' : 'student.html';
@@ -120,7 +117,7 @@ function toggleTheme() {
 // ── Public API ────────────────────────────────────────────────
 window.idApp = {
   loadCard, updateCard, toggleTheme,
-  async logout() { await signOut(auth); window.location.href = 'login.html'; }
+  async logout() { await logout(); }
 };
 
 // ── Utility ───────────────────────────────────────────────────

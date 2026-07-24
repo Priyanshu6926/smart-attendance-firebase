@@ -4,13 +4,12 @@
 // ============================================================
 
 import { auth, db } from '../firebase-config.js';
-import { onAuthStateChanged, signOut }
-  from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
 import {
   doc, getDoc, collection, query, orderBy,
   onSnapshot, addDoc, updateDoc, deleteDoc, Timestamp
 } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
 import { showToast } from './toast.js';
+import { checkAuthAndGetProfile, logout } from './common.js';
 
 // ── Constants ─────────────────────────────────────────────────
 const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -41,11 +40,9 @@ const modalAlert   = document.getElementById('slot-modal-alert');
 const saveBtn      = document.getElementById('slot-save-btn');
 
 // ── Auth guard ────────────────────────────────────────────────
-onAuthStateChanged(auth, async user => {
-  if (!user) { window.location.href = 'login.html'; return; }
-  const snap = await getDoc(doc(db, 'users', user.uid));
-  if (!snap.exists()) { await signOut(auth); window.location.href = 'login.html'; return; }
-  currentUser = { ...snap.data(), uid: user.uid };
+checkAuthAndGetProfile().then(user => {
+  if (!user) return;
+  currentUser = user;
   currentRole = currentUser.role;
   navUser.textContent = currentUser.name;
   backLink.href = currentRole === 'admin' ? 'admin.html' : 'student.html';
@@ -273,7 +270,7 @@ window.ttApp = {
     renderContent();
   },
   openModal, closeModal, saveSlot, deleteSlot,
-  async logout() { if (unsubSlots) unsubSlots(); await signOut(auth); window.location.href = 'login.html'; }
+  async logout() { await logout([unsubSlots]); }
 };
 
 // ── Utility ───────────────────────────────────────────────────

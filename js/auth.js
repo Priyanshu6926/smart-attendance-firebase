@@ -11,6 +11,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
 import { doc, setDoc, getDoc }
   from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+import { showToast } from './toast.js';
 
 // ── Constants ─────────────────────────────────────────────────
 // NOTE: In production, move this to server-side validation or Firebase Functions
@@ -147,6 +148,7 @@ signupForm.addEventListener('submit', async (e) => {
       createdAt: new Date().toISOString()
     };
     if (selectedRole === 'student') profile.rollNumber = roll;
+    if (selectedRole === 'admin')   profile.adminCode  = code;
 
     await setDoc(doc(db, 'users', cred.user.uid), profile);
 
@@ -193,25 +195,3 @@ function friendlyError(code) {
   return map[code] || 'Something went wrong. Please try again.';
 }
 
-// ── Toast Notification System ──────────────────────────────────
-function showToast(message, type = 'info', duration = 4000) {
-  const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
-  const container = document.getElementById('toast-container');
-  if (!container) return;
-
-  const toast = document.createElement('div');
-  toast.className = `toast toast-${type}`;
-  toast.innerHTML = `
-    <span class="toast-icon">${icons[type]}</span>
-    <span class="toast-msg">${message}</span>
-    <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
-    <div class="toast-progress" style="animation-duration:${duration}ms"></div>
-  `;
-  container.appendChild(toast);
-  setTimeout(() => {
-    toast.classList.add('toast-hide');
-    setTimeout(() => toast.remove(), 300);
-  }, duration);
-}
-
-window.showToast = showToast;
