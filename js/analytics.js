@@ -13,12 +13,13 @@
 // Works for both Admin (class-wide) and Student (own data)
 // ============================================================
 
-import { auth, db } from '../firebase-config.js';
 import {
-  doc, getDoc, collection, query, where, orderBy,
+  auth, db, doc, getDoc, collection, query, where, orderBy,
   getDocs, Timestamp
-} from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+} from '../firebase-config.js';
 import { checkAuthAndGetProfile, logout } from './common.js';
+import { escHtml } from './utils.js';
+
 
 // ── Chart.js global defaults ──────────────────────────────────
 Chart.defaults.color          = '#94a3b8';
@@ -44,7 +45,7 @@ const backLink = document.getElementById('back-link');
 const navUser  = document.getElementById('nav-user');
 
 // ── Auth guard ────────────────────────────────────────────────
-checkAuthAndGetProfile().then(user => {
+checkAuthAndGetProfile().then(async user => {
   if (!user) return;
   currentUser = user;
   currentRole = currentUser.role;
@@ -131,7 +132,7 @@ function computeAll({ attendance, marks, students }) {
 function buildPerStudent(attendance, students) {
   const sessions = countUniqueSessions(attendance);
   return students.map(s => {
-    const present = attendance.filter(a => a.userId === s.uid && a.status === 'present').length;
+    const present = attendance.filter(a => a.userId === s.uid && a.status === 'Present').length;
     const pct     = sessions > 0 ? Math.round((present / sessions) * 100) : 0;
     return { uid: s.uid, name: s.name || s.displayName || '—', present, total: sessions, pct };
   });
@@ -160,7 +161,7 @@ function drawTrendChart(attendance) {
     const key = d.toLocaleDateString('en-CA');
     if (!byDate[key]) byDate[key] = { present: 0, total: 0 };
     byDate[key].total++;
-    if (a.status === 'present') byDate[key].present++;
+    if (a.status === 'Present') byDate[key].present++;
   });
 
   const sorted = Object.entries(byDate).sort((a, b) => a[0].localeCompare(b[0]));
@@ -465,4 +466,4 @@ window.analyticsApp = {
   async logout() { await logout(); }
 };
 
-function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+

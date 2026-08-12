@@ -34,6 +34,23 @@
   --transition-slow: all 0.4s cubic-bezier(.4,0,.2,1);
 }
 
+:root[data-theme="light"] {
+  --bg:            #f8fafc;
+  --bg-card:       #ffffff;
+  --bg-card2:      #f1f5f9;
+  --bg-hover:      rgba(79,70,229,0.08);
+  --text-primary:  #0f172a;
+  --text-muted:    #475569;
+  --text-dim:      #64748b;
+  --border:        rgba(0,0,0,0.08);
+  --border-strong: rgba(0,0,0,0.15);
+  --shadow:        0 20px 50px rgba(0,0,0,0.08);
+  --shadow-sm:     0 4px 15px rgba(0,0,0,0.05);
+  --glow-primary:  0 0 30px rgba(79,70,229,0.15);
+  --glow-success:  0 0 20px rgba(16,185,129,0.15);
+}
+
+
 /* ── Reset ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }

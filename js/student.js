@@ -4,13 +4,15 @@
 //           alerts, notifications, toast system
 // ============================================================
 
-import { auth, db } from '../firebase-config.js';
 import {
-  doc, getDoc, collection, addDoc, query, where, orderBy,
+  auth, db, doc, collection, addDoc, query, where, orderBy,
   onSnapshot, Timestamp, getDocs, updateDoc
-} from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+} from '../firebase-config.js';
 import { showToast } from './toast.js';
 import { checkAuthAndGetProfile, logout } from './common.js';
+import { escHtml, formatDateDisplay, formatTimestamp, todayString, showAlert } from './utils.js';
+import { verifyCampusLocation } from './geo.js';
+
 
 // ── DOM refs ──────────────────────────────────────────────────
 const loader        = document.getElementById('global-loader');
@@ -342,7 +344,7 @@ function renderHistory(records) {
 // ── PUBLIC API ────────────────────────────────────────────────
 window.studentApp = {
   async markAttendance() {
-    clearEl(markAlert);
+    if (markAlert) markAlert.innerHTML = '';
     if (!sessionIsOpen || !sessionData) {
       showAlert(markAlert, '🔒 Attendance session is not open.', 'error');
       return;
@@ -366,6 +368,23 @@ window.studentApp = {
     }
 
     markBtn.disabled = true;
+    markBtn.innerHTML = `<span class="loader"></span><span style="font-size:.8rem">Verifying location…</span>`;
+
+    let geoMeta = { geoVerified: false };
+    try {
+      const geoResult = await verifyCampusLocation();
+      geoMeta = {
+        geoVerified: true,
+        isWithinCampus: geoResult.isWithinCampus,
+        distanceMeters: geoResult.distanceMeters,
+        latitude: geoResult.location.latitude,
+        longitude: geoResult.location.longitude
+      };
+    } catch (geoErr) {
+      console.warn('Geolocation notice:', geoErr.message);
+      geoMeta = { geoVerified: false, geoNote: geoErr.message };
+    }
+
     markBtn.innerHTML = `<span class="loader"></span><span style="font-size:.8rem">Saving…</span>`;
 
     try {
@@ -376,7 +395,8 @@ window.studentApp = {
         subject:   sessionData.subject,
         date:      sessionData.date,
         status:    'Present',
-        timestamp: Timestamp.now()
+        timestamp: Timestamp.now(),
+        ...geoMeta
       });
       showAlert(markAlert, `✅ Marked Present for "${sessionData.subject}"!`, 'success');
       showToast(`✅ Attendance marked for ${sessionData.subject}`, 'success');
@@ -433,24 +453,5 @@ window.studentApp = {
   }
 };
 
-// ── Utility ───────────────────────────────────────────────────
-function todayString() { return new Date().toLocaleDateString('en-CA'); }
+function clearEl(el) { if (el) el.innerHTML = ''; }
 
-function formatDateDisplay(dateStr) {
-  if (!dateStr) return '—';
-  const d = new Date(dateStr + 'T00:00:00');
-  return d.toLocaleDateString('en-IN', { weekday:'short', year:'numeric', month:'short', day:'numeric' });
-}
-function formatTimestamp(ts) {
-  if (!ts) return '—';
-  const d = ts.toDate ? ts.toDate() : new Date(ts);
-  return d.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
-}
-function escHtml(str) {
-  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
-function showAlert(el, msg, type) {
-  el.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
-  setTimeout(() => { if (el) el.innerHTML = ''; }, 5000);
-}
-function clearEl(el) { el.innerHTML = ''; }

@@ -1,0 +1,16 @@
+{
+  "name": "Smart Attendance Management System",
+  "short_name": "SmartAttend",
+  "description": "Real-time Cloud-Based College Attendance & Management System",
+  "start_url": "/student.html",
+  "display": "standalone",
+  "background_color": "#0a0a14",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}

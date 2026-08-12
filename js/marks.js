@@ -4,13 +4,15 @@
 //           real-time Firestore listener, filter/search
 // ============================================================
 
-import { auth, db } from '../firebase-config.js';
 import {
-  doc, getDoc, collection, query, where, orderBy,
+  auth, db, doc, getDoc, collection, query, where, orderBy,
   onSnapshot, getDocs, setDoc, deleteDoc, Timestamp
-} from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+} from '../firebase-config.js';
 import { showToast } from './toast.js';
 import { checkAuthAndGetProfile, logout } from './common.js';
+import { escHtml, showAlert } from './utils.js';
+import { GRADE_SCALE } from './constants.js';
+
 
 // ── DOM refs ──────────────────────────────────────────────────
 const loader         = document.getElementById('global-loader');
@@ -332,12 +334,5 @@ window.marksApp = {
   }
 };
 
-// ── Utility ───────────────────────────────────────────────────
-function escHtml(str) {
-  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-function showAlert(el, msg, type) {
-  if (!el) return;
-  el.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
-  setTimeout(() => { if (el) el.innerHTML = ''; }, 5000);
-}
+
+

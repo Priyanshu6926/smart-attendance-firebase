@@ -2,11 +2,10 @@
 // js/common.js  –  Shared Auth Guard & Logout Utilities
 // ============================================================
 
-import { auth, db } from '../firebase-config.js';
+import { auth, db, doc, getDoc } from '../firebase-config.js';
 import { onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
-import { doc, getDoc }
-  from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
 
 /**
  * Checks if the user is authenticated and fetches their profile.

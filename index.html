@@ -6,7 +6,10 @@
   <title>Smart Attendance System — Cloud-Based Attendance Management</title>
   <meta name="description" content="A real-time, cloud-powered attendance management system built with Firebase. Designed for colleges and institutions." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="css/style.css" />
+  <script type="module" src="js/theme.js"></script>
+
   <style>
     body { overflow-x: hidden; }
 
@@ -432,6 +435,13 @@
       document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
     });
   });
+
+  // Register Service Worker for PWA support
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(err => console.warn('SW registration failed:', err));
+    });
+  }
 </script>
 </body>
 </html>

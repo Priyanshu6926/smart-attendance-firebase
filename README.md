@@ -21,11 +21,17 @@
 ### 🎓 Student Portal
 | Module | Description |
 |--------|-------------|
+| Module | Description |
+|--------|-------------|
 | **One-Click Attendance** | Marks present in 1 tap when admin opens a live session — syncs across all devices instantly |
+| **Geolocation Verification** | Verifies student proximity (within 500m campus radius via Haversine formula) when marking attendance |
+| **PWA & Offline Support** | Installable Web App with Service Worker asset caching and offline fallback |
+| **Dark / Light Theme** | Theme switcher supporting dark glassmorphism and crisp light modes |
 | **Monthly Calendar** | Interactive attendance calendar with ✅ Present / ❌ Absent highlights, prev/next navigation |
 | **Subject Analytics** | Per-subject attendance % with progress bars and "need X more classes" deficit hint |
 | **75% Threshold Alert** | Auto warning banner when attendance drops below the 75% requirement |
 | **Report Card** | Printable combined attendance + marks report with auto-grade (O/A+/A/B+…F) and PASS/FAIL result |
+
 | **Leaderboard** | Gold/Silver/Bronze ranked class-wide attendance leaderboard — real-time |
 | **Announcements** | Priority-coded notice board (🚨 Urgent / ⚠️ Important / ℹ️ Info / ✅ General) with read receipts |
 | **Leave Management** | Apply for leave by type, date range, reason. Leave balance tracked against 15-day semester quota |

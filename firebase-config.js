@@ -4,8 +4,12 @@
 // ============================================================
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
-import { getAuth }       from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
-import { getFirestore }  from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
+  collection, query, where, orderBy, limit, startAfter,
+  onSnapshot, getDocs, addDoc, Timestamp
+}  from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
 
 // ── Your Firebase project config ────────────────────────────
 const firebaseConfig = {
@@ -19,10 +23,17 @@ const firebaseConfig = {
 };
 // ────────────────────────────────────────────────────────────
 
-const app  = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db   = getFirestore(app);
+const app            = initializeApp(firebaseConfig);
+const auth           = getAuth(app);
+const db             = getFirestore(app);
+const googleProvider = new GoogleAuthProvider();
 
-export { auth, db };
+export {
+  app, auth, db, googleProvider,
+  doc, getDoc, setDoc, updateDoc, deleteDoc,
+  collection, query, where, orderBy, limit, startAfter,
+  onSnapshot, getDocs, addDoc, Timestamp
+};
+
 
 

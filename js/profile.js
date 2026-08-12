@@ -3,15 +3,16 @@
 // Shared between student and admin roles
 // ============================================================
 
-import { auth, db } from '../firebase-config.js';
+import {
+  auth, db, doc, getDoc, updateDoc, collection, query, where,
+  orderBy, limit, getDocs, Timestamp
+} from '../firebase-config.js';
 import { updateProfile }
   from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
-import {
-  doc, getDoc, updateDoc, collection, query, where,
-  orderBy, limit, getDocs, Timestamp
-} from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
 import { showToast } from './toast.js';
 import { checkAuthAndGetProfile, logout } from './common.js';
+import { escHtml, formatDateDisplay, formatTimestamp } from './utils.js';
+
 
 // ── DOM refs ──────────────────────────────────────────────────
 const loader    = document.getElementById('global-loader');
@@ -228,16 +229,5 @@ async function saveProfile() {
 // ── Public API ────────────────────────────────────────────────
 window.profileApp = { saveProfile };
 
-// ── Utility ───────────────────────────────────────────────────
-function formatDateDisplay(dateStr) {
-  if (!dateStr) return '—';
-  return new Date(dateStr + 'T00:00:00').toLocaleDateString('en-IN', { weekday:'short', month:'short', day:'numeric', year:'numeric' });
-}
-function formatTimestamp(ts) {
-  if (!ts) return '—';
-  const d = ts.toDate ? ts.toDate() : new Date(ts);
-  return d.toLocaleString('en-IN', { dateStyle:'short', timeStyle:'short' });
-}
-function escHtml(str) {
-  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
+
+

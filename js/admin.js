@@ -4,13 +4,14 @@
 //      modal, send-notification, status filter, toast system
 // ============================================================
 
-import { auth, db } from '../firebase-config.js';
 import {
-  doc, getDoc, setDoc, collection, query, where, orderBy,
+  auth, db, doc, getDoc, setDoc, collection, query, where, orderBy,
   onSnapshot, getDocs, addDoc, updateDoc, deleteDoc, Timestamp
-} from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+} from '../firebase-config.js';
 import { showToast } from './toast.js';
 import { checkAuthAndGetProfile, logout } from './common.js';
+import { escHtml, formatDateDisplay, formatTimestamp, todayString, csvEsc, showAlert } from './utils.js';
+
 
 // ── DOM refs ──────────────────────────────────────────────────
 const loader          = document.getElementById('global-loader');
@@ -451,10 +452,13 @@ function renderRecordsTable(records) {
   recordsTbody.innerHTML = records.map((r, i) => {
     const name = escHtml(r.userName || allStudents[r.userId]?.name || `(${r.userId?.slice(0,6)})`);
     const sub  = escHtml(r.subject || '—');
+    const geoBadge = r.geoVerified
+      ? `<span class="badge ${r.isWithinCampus ? 'badge-success' : 'badge-warning'}" style="font-size:.65rem;margin-left:.3rem;" title="${r.distanceMeters ? r.distanceMeters + 'm from campus' : 'Verified'}">📍 ${r.isWithinCampus ? 'Campus' : 'Remote'}</span>`
+      : '';
     return `
       <tr>
         <td>${i + 1}</td>
-        <td><strong>${name}</strong></td>
+        <td><strong>${name}</strong>${geoBadge}</td>
         <td>${sub}</td>
         <td>${formatDateDisplay(r.date)}</td>
         <td><span class="badge ${r.status === 'Present' ? 'badge-success' : 'badge-danger'}">${r.status}</span></td>
@@ -717,28 +721,10 @@ window.adminApp = {
   }
 };
 
-// ── Utility ───────────────────────────────────────────────────
-function todayString() { return new Date().toLocaleDateString('en-CA'); }
-function formatDateDisplay(dateStr) {
-  if (!dateStr) return '—';
-  return new Date(dateStr + 'T00:00:00').toLocaleDateString('en-IN', { weekday:'short', year:'numeric', month:'short', day:'numeric' });
-}
-function formatTimestamp(ts) {
-  if (!ts) return '—';
-  const d = ts.toDate ? ts.toDate() : new Date(ts);
-  return d.toLocaleString('en-IN', { dateStyle:'short', timeStyle:'short' });
-}
-function escHtml(str) {
-  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-function showAlert(el, msg, type) {
-  if (!el) return;
-  el.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
-  setTimeout(() => { if (el) el.innerHTML = ''; }, 5000);
-}
 function showModalAlert(msg, type) {
   modalAlert.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
   modalSaveBtn.disabled = false;
   modalSaveBtn.textContent = currentMode === 'edit' ? 'Update' : 'Create';
 }
 function clearModalAlert() { modalAlert.innerHTML = ''; }
+
