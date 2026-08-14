@@ -217,13 +217,6 @@ function exportCSV() {
   showToast(`Exported ${allRecords.length} records as CSV.`, 'success');
 }
 
-function csvEsc(val) {
-  val = String(val);
-  if (val.includes(',') || val.includes('"') || val.includes('\n')) {
-    return `"${val.replace(/"/g, '""')}"`;
-  }
-  return val;
-}
 
 // ═══════════════════════════════════════════════════════
 //  MODAL: CREATE / EDIT

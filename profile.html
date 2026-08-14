@@ -1,183 +1,97 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Profile – Smart Attendance</title>
-  <meta name="description" content="View and manage your Smart Attendance profile." />
+  <title>User Profile — ACADEMIA</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👤</text></svg>" />
-  <link rel="stylesheet" href="css/style.css" />
-  <style>
-    .edit-name-row {
-      display: flex;
-      align-items: center;
-      gap: .6rem;
-    }
-    .edit-name-row input { max-width: 260px; }
 
-    .activity-item {
-      display: flex;
-      align-items: flex-start;
-      gap: .75rem;
-      padding: .75rem 0;
-      border-bottom: 1px solid var(--border);
+  <!-- Tailwind CSS CDN & Fonts -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: { "surface-dim": "#121317", "primary": "#4b8eff", "secondary": "#00f1fe" },
+          fontFamily: { "sans": ["Geist", "Inter", "sans-serif"], "mono": ["JetBrains Mono", "monospace"] }
+        }
+      }
     }
-    .activity-item:last-child { border-bottom: none; }
-    .activity-dot {
-      width: 10px; height: 10px;
-      border-radius: 50%;
-      margin-top: .4rem;
-      flex-shrink: 0;
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="module" src="js/theme.js"></script>
+  <style>
+    body { background-color: #050505; color: #e3e2e7; font-family: 'Geist', sans-serif; }
+    .stitch-glass-card {
+      background: rgba(26, 27, 31, 0.65);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 1rem;
     }
-    .activity-dot.present { background: var(--success); }
-    .activity-dot.absent  { background: var(--danger); }
-    .activity-info { flex: 1; }
-    .activity-title  { font-size: .875rem; font-weight: 600; }
-    .activity-sub    { font-size: .78rem; color: var(--text-muted); margin-top: .1rem; }
-    .activity-time   { font-size: .72rem; color: var(--text-dim); }
   </style>
 </head>
-<body>
+<body class="antialiased min-h-screen bg-[#050505] text-[#e3e2e7]">
 
-<div id="global-loader">
-  <div class="loader big-loader"></div>
-  Loading profile…
-</div>
-
+<div id="global-loader"><div class="loader big-loader"></div> Loading profile…</div>
 <div id="toast-container"></div>
 
-<div id="app" class="hidden fade-in">
-  <nav class="navbar">
-    <a href="#" class="navbar-brand" id="back-link">🎓 Smart Attendance</a>
-    <div class="navbar-right">
-      <button class="btn btn-danger btn-sm" id="logout-btn">Logout</button>
-    </div>
-  </nav>
+<div id="navbar-root"></div>
 
-  <div class="page-wrapper" style="max-width:900px;">
-    <div style="display:grid;grid-template-columns:1fr 2fr;gap:1.5rem;align-items:start;" id="profile-grid">
+<main class="w-full md:pl-[260px] flex flex-col min-h-screen">
+  <div class="p-4 md:p-8 space-y-6 max-w-[1000px] mx-auto w-full">
 
-      <!-- LEFT: Profile Card -->
-      <div style="display:flex;flex-direction:column;gap:1.25rem;">
-
-        <!-- Avatar + Name -->
-        <div class="card text-center" style="padding:2rem;">
-          <div class="profile-avatar" id="profile-avatar" style="margin:0 auto 1rem;">?</div>
-          <div style="font-size:1.2rem;font-weight:800;" id="profile-name">—</div>
-          <div class="text-muted text-sm mt-1" id="profile-email">—</div>
-          <div class="mt-2" id="profile-role-badge"></div>
-        </div>
-
-        <!-- Info -->
-        <div class="card">
-          <div class="section-title">📋 Details</div>
-          <div id="profile-details">
-            <div class="profile-info-row">
-              <span class="profile-info-label">Role</span>
-              <span class="profile-info-value" id="info-role">—</span>
-            </div>
-            <div class="profile-info-row" id="info-roll-row">
-              <span class="profile-info-label">Roll No.</span>
-              <span class="profile-info-value" id="info-roll">—</span>
-            </div>
-            <div class="profile-info-row" id="info-branch-row">
-              <span class="profile-info-label">Branch</span>
-              <span class="profile-info-value" id="info-branch">—</span>
-            </div>
-            <div class="profile-info-row" id="info-year-row">
-              <span class="profile-info-label">Year</span>
-              <span class="profile-info-value" id="info-year">—</span>
-            </div>
-            <div class="profile-info-row">
-              <span class="profile-info-label">Member Since</span>
-              <span class="profile-info-value" id="info-joined">—</span>
-            </div>
-          </div>
-        </div>
-
+    <div class="stitch-glass-card p-6 flex flex-col sm:flex-row items-center gap-6">
+      <div class="w-20 h-20 rounded-full bg-gradient-to-r from-[#4b8eff] to-[#00f1fe] flex items-center justify-center font-extrabold text-3xl text-white shadow-xl flex-shrink-0" id="profile-avatar">
+        U
       </div>
-
-      <!-- RIGHT: Edit + Stats + Activity -->
-      <div style="display:flex;flex-direction:column;gap:1.25rem;">
-
-        <!-- Edit Profile -->
-        <div class="card">
-          <div class="section-title">✏️ Edit Profile</div>
-          <div id="edit-alert"></div>
-          <div class="form-group">
-            <label for="edit-name">Display Name</label>
-            <input type="text" id="edit-name" placeholder="Your full name" />
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
-            <div class="form-group">
-              <label for="edit-branch">Branch / Department</label>
-              <input type="text" id="edit-branch" placeholder="e.g. Information Technology" />
-            </div>
-            <div class="form-group">
-              <label for="edit-year">Year of Study</label>
-              <select id="edit-year">
-                <option value="">Select year</option>
-                <option value="1st Year">1st Year</option>
-                <option value="2nd Year">2nd Year</option>
-                <option value="3rd Year">3rd Year</option>
-                <option value="4th Year">4th Year</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="edit-bio">Bio / About</label>
-            <textarea id="edit-bio" rows="2" placeholder="A short description about yourself…" style="resize:vertical;"></textarea>
-          </div>
-          <div class="form-group">
-            <label for="edit-phone">Phone (optional)</label>
-            <input type="tel" id="edit-phone" placeholder="+91 9XXXXXXXXX" />
-          </div>
-          <button class="btn btn-primary btn-sm" id="save-profile-btn" onclick="window.profileApp.saveProfile()">Save Changes</button>
-          <p class="text-muted text-sm mt-1">Your name is shown to admins and on all attendance records.</p>
-        </div>
-
-        <!-- Attendance Stats (students only) -->
-        <div class="card" id="stats-card">
-          <div class="section-title">📊 Attendance Summary</div>
-          <div class="stat-grid" style="margin-bottom:0;">
-            <div class="stat-card"><div class="stat-value" id="ps-total">—</div><div class="stat-label">Total Classes</div></div>
-            <div class="stat-card"><div class="stat-value" id="ps-present">—</div><div class="stat-label">Present</div></div>
-            <div class="stat-card"><div class="stat-value" id="ps-pct">—</div><div class="stat-label">Attendance %</div></div>
-          </div>
-          <!-- Overall progress bar -->
-          <div class="mt-2">
-            <div class="flex-between text-sm mb-1">
-              <span class="text-muted">Overall Progress</span>
-              <span id="ps-pct-label">0%</span>
-            </div>
-            <div class="progress-bar-wrapper">
-              <div class="progress-bar-fill" id="ps-progress" style="width:0%;"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Recent Activity -->
-        <div class="card">
-          <div class="section-title">🕐 Recent Activity</div>
-          <div id="activity-list">
-            <p class="text-muted text-center" style="padding:1rem;">Loading…</p>
-          </div>
-        </div>
-
+      <div class="text-center sm:text-left space-y-1">
+        <h1 class="text-2xl font-extrabold text-white" id="profile-name">User Profile</h1>
+        <p class="text-xs font-mono text-[#00f1fe]" id="profile-email">email@college.edu</p>
+        <span class="badge badge-primary text-xs" id="profile-role">Student</span>
       </div>
     </div>
+
+    <!-- Profile Details Card -->
+    <div class="stitch-glass-card p-6 space-y-4">
+      <h3 class="font-bold text-base text-white border-b border-white/10 pb-3 flex items-center gap-2">
+        <span class="material-symbols-outlined text-[#4b8eff]">badge</span> Account Information
+      </h3>
+
+      <div class="divide-y divide-white/5 text-sm" id="profile-details-list">
+        <div class="py-3 flex justify-between">
+          <span class="text-gray-400 font-mono text-xs">Roll Number</span>
+          <span class="font-bold text-white" id="profile-roll">—</span>
+        </div>
+        <div class="py-3 flex justify-between">
+          <span class="text-gray-400 font-mono text-xs">Department</span>
+          <span class="font-bold text-white" id="profile-dept">Computer Science & Engineering</span>
+        </div>
+        <div class="py-3 flex justify-between">
+          <span class="text-gray-400 font-mono text-xs">Joined Date</span>
+          <span class="font-bold text-white" id="profile-created">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Security & Preferences Card -->
+    <div class="stitch-glass-card p-6 space-y-4">
+      <h3 class="font-bold text-base text-white border-b border-white/10 pb-3 flex items-center gap-2">
+        <span class="material-symbols-outlined text-[#00f1fe]">security</span> Security & Actions
+      </h3>
+      <div class="flex flex-wrap gap-3">
+        <button class="btn btn-outline text-xs px-4 py-2" onclick="window.profileApp?.openResetPasswordModal()">Change Password 🔑</button>
+        <button class="btn btn-danger text-xs px-4 py-2" onclick="window.profileApp?.logout()">Logout Account 🚪</button>
+      </div>
+    </div>
+
   </div>
-</div>
+</main>
 
 <script type="module" src="js/profile.js"></script>
-<script>
-  function adjustGrid() {
-    const g = document.getElementById('profile-grid');
-    if (!g) return;
-    g.style.gridTemplateColumns = window.innerWidth < 768 ? '1fr' : '1fr 2fr';
-  }
-  window.addEventListener('resize', adjustGrid);
-  window.addEventListener('load', adjustGrid);
-</script>
 </body>
 </html>

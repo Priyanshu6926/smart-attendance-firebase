@@ -44,30 +44,47 @@ onAuthStateChanged(auth, async user => {
   authContainer.classList.remove('hidden');
 });
 
-// ── Tab switching ──────────────────────────────────────────────
+// ── Global Handlers (authApp alias) ──────────────────────────────────
 window.switchTab = (tab) => {
   const isLogin = tab === 'login';
-  document.getElementById('tab-login') .classList.toggle('active',  isLogin);
-  document.getElementById('tab-signup').classList.toggle('active', !isLogin);
-  loginForm .classList.toggle('hidden', !isLogin);
-  signupForm.classList.toggle('hidden',  isLogin);
+  const tabLogin = document.getElementById('tab-login');
+  const tabSignup = document.getElementById('tab-signup');
+  if (tabLogin) tabLogin.classList.toggle('active', isLogin);
+  if (tabSignup) tabSignup.classList.toggle('active', !isLogin);
+  if (loginForm) loginForm.classList.toggle('hidden', !isLogin);
+  if (signupForm) signupForm.classList.toggle('hidden', isLogin);
   clearAlert();
 };
 
-// ── Role selection ─────────────────────────────────────────────
 window.selectRole = (role) => {
   selectedRole = role;
-  document.getElementById('role-student').classList.toggle('selected', role === 'student');
-  document.getElementById('role-admin')  .classList.toggle('selected', role === 'admin');
-  document.getElementById('admin-code-group').classList.toggle('hidden', role !== 'admin');
-  document.getElementById('roll-group')      .classList.toggle('hidden', role !== 'student');
+  const roleStudent = document.getElementById('role-student');
+  const roleAdmin = document.getElementById('role-admin');
+  const adminGroup = document.getElementById('admin-code-group') || document.getElementById('signup-admin-passcode-group');
+  const rollGroup = document.getElementById('roll-group') || document.getElementById('signup-roll-group');
+
+  if (roleStudent) roleStudent.classList.toggle('selected', role === 'student');
+  if (roleAdmin) roleAdmin.classList.toggle('selected', role === 'admin');
+  if (adminGroup) adminGroup.classList.toggle('hidden', role !== 'admin');
+  if (rollGroup) rollGroup.classList.toggle('hidden', role !== 'student');
 };
 
-// ── Forgot Password screen ─────────────────────────────────────
 window.showForgot = (show) => {
-  forgotScreen.classList.toggle('hidden', !show);
-  mainAuth    .classList.toggle('hidden',  show);
-  if (!show) forgotAlert.innerHTML = '';
+  const modal = document.getElementById('forgot-modal');
+  if (modal) modal.classList.toggle('hidden', !show);
+  if (forgotScreen) forgotScreen.classList.toggle('hidden', !show);
+  if (mainAuth) mainAuth.classList.toggle('hidden', show);
+  if (!show && forgotAlert) forgotAlert.innerHTML = '';
+};
+
+window.authApp = {
+  switchTab: window.switchTab,
+  selectRole: window.selectRole,
+  showForgot: window.showForgot,
+  openForgotModal: () => window.showForgot(true),
+  closeForgotModal: () => window.showForgot(false),
+  sendReset: window.sendReset,
+  resetPassword: window.sendReset
 };
 
 window.sendReset = async () => {

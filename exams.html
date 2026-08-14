@@ -1,196 +1,73 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Exam Schedule – Smart Attendance</title>
-  <meta name="description" content="Upcoming exam schedule with countdown timers and details." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>" />
+  <title>Exams & Tests — ACADEMIA</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>" />
+
+  <!-- Tailwind CSS CDN & Fonts -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: { "surface-dim": "#121317", "primary": "#4b8eff", "secondary": "#00f1fe" },
+          fontFamily: { "sans": ["Geist", "Inter", "sans-serif"], "mono": ["JetBrains Mono", "monospace"] }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
   <link rel="stylesheet" href="css/style.css" />
+  <script type="module" src="js/theme.js"></script>
   <style>
-    /* ── Countdown card (next exam hero) ── */
-    .countdown-hero {
-      background: linear-gradient(135deg, rgba(79,70,229,.2), rgba(6,182,212,.12));
-      border: 1px solid rgba(79,70,229,.3);
-      border-radius: var(--radius);
-      padding: 2rem;
-      text-align: center;
-      margin-bottom: 1.5rem;
-      position: relative;
-      overflow: hidden;
+    body { background-color: #050505; color: #e3e2e7; font-family: 'Geist', sans-serif; }
+    .stitch-glass-card {
+      background: rgba(26, 27, 31, 0.65);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 1rem;
     }
-    .countdown-hero::before {
-      content:''; position:absolute; inset:0;
-      background: radial-gradient(circle at 70% 30%, rgba(79,70,229,.08), transparent 60%);
-      pointer-events: none;
-    }
-    .countdown-label  { font-size:.8rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:.5rem; }
-    .countdown-subject { font-size:1.6rem; font-weight:900; margin-bottom:.25rem; }
-    .countdown-type   { font-size:.875rem; color:var(--text-muted); margin-bottom:1.25rem; }
-
-    .countdown-digits {
-      display: flex; justify-content: center; gap: 1.25rem; flex-wrap: wrap;
-    }
-    .cd-unit { text-align: center; }
-    .cd-num {
-      font-size: 2.5rem; font-weight: 900;
-      background: linear-gradient(135deg, var(--primary-light), var(--secondary));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text;
-      font-variant-numeric: tabular-nums;
-      min-width: 60px; display: block;
-    }
-    .cd-label { font-size: .65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; }
-
-    /* Exam card */
-    .exam-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.25rem 1.5rem;
-      transition: var(--transition);
-      display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap;
-    }
-    .exam-card:hover { border-color: rgba(79,70,229,.3); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
-    .exam-card.is-past { opacity: .5; }
-    .exam-card.is-today { border-color: var(--warning); box-shadow: 0 0 20px rgba(245,158,11,.1); }
-
-    .exam-date-block {
-      text-align: center;
-      background: var(--bg-card2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: .75rem 1rem;
-      min-width: 72px; flex-shrink: 0;
-    }
-    .exam-date-day   { font-size: 1.5rem; font-weight: 900; line-height: 1; }
-    .exam-date-month { font-size: .7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
-
-    .exam-body { flex: 1; min-width: 0; }
-    .exam-subject { font-size: 1rem; font-weight: 700; margin-bottom: .3rem; }
-    .exam-meta { display: flex; gap: .75rem; flex-wrap: wrap; font-size: .78rem; color: var(--text-muted); align-items: center; }
-
-    .exam-countdown-badge {
-      font-size: .72rem; font-weight: 700; padding: .25rem .7rem; border-radius: 999px;
-      flex-shrink: 0;
-    }
-    .badge-days-many { background:rgba(79,70,229,.15);  color:var(--primary-light); border:1px solid rgba(79,70,229,.3); }
-    .badge-days-soon { background:rgba(245,158,11,.15); color:#fcd34d;              border:1px solid rgba(245,158,11,.3); }
-    .badge-today     { background:rgba(239,68,68,.15);  color:#fca5a5;              border:1px solid rgba(239,68,68,.3); animation:pulse .8s infinite alternate; }
-    .badge-past      { background:rgba(100,116,139,.1); color:var(--text-dim);      border:1px solid var(--border); }
-
-    @keyframes pulse { from{opacity:.7} to{opacity:1} }
-
-    /* Exam type filter */
-    .exam-type-pills { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1.25rem; }
   </style>
 </head>
-<body>
+<body class="antialiased min-h-screen bg-[#050505] text-[#e3e2e7]">
 
-<div id="global-loader"><div class="loader big-loader"></div>Loading exam schedule…</div>
+<div id="global-loader"><div class="loader big-loader"></div> Loading exam schedule…</div>
 <div id="toast-container"></div>
 
-<!-- ═══ ADD EXAM MODAL (Admin) ═══ -->
-<div class="modal-overlay hidden" id="exam-modal">
-  <div class="modal" style="max-width:500px;">
-    <button class="modal-close" onclick="window.examApp.closeModal()">✕</button>
-    <div class="modal-title" id="exam-modal-title">📝 Schedule Exam</div>
-    <div id="exam-modal-alert"></div>
-    <div class="form-group">
-      <label>Subject</label>
-      <input type="text" id="e-subject" placeholder="e.g. Mathematics" />
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
-      <div class="form-group">
-        <label>Exam Type</label>
-        <select id="e-type">
-          <option value="Mid-Term">Mid-Term</option>
-          <option value="End-Term">End-Term</option>
-          <option value="Quiz">Quiz</option>
-          <option value="Practical">Practical</option>
-          <option value="Viva">Viva / Oral</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Date</label>
-        <input type="date" id="e-date" />
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
-      <div class="form-group">
-        <label>Time</label>
-        <input type="time" id="e-time" value="10:00" />
-      </div>
-      <div class="form-group">
-        <label>Duration</label>
-        <select id="e-duration">
-          <option value="30 min">30 min</option>
-          <option value="1 hour">1 hour</option>
-          <option value="1.5 hours" selected>1.5 hours</option>
-          <option value="2 hours">2 hours</option>
-          <option value="3 hours">3 hours</option>
-        </select>
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
-      <div class="form-group">
-        <label>Room / Hall</label>
-        <input type="text" id="e-room" placeholder="e.g. Hall A" />
-      </div>
-      <div class="form-group">
-        <label>Max Marks</label>
-        <input type="number" id="e-marks" placeholder="e.g. 100" min="0" />
-      </div>
-    </div>
-    <div class="form-group">
-      <label>Notes / Instructions (optional)</label>
-      <textarea id="e-notes" rows="2" placeholder="e.g. Bring calculator, no phones allowed" style="resize:vertical;"></textarea>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-outline" onclick="window.examApp.closeModal()">Cancel</button>
-      <button class="btn btn-primary" id="exam-save-btn" onclick="window.examApp.saveExam()">Schedule</button>
-    </div>
-  </div>
-</div>
+<div id="navbar-root"></div>
 
-<!-- ═══ APP ═══ -->
-<div id="app" class="hidden fade-in">
-  <nav class="navbar">
-    <a href="#" class="navbar-brand" id="back-link">🎓 Smart Attendance</a>
-    <div class="navbar-right">
-      <span class="text-muted text-sm" id="nav-user"></span>
-      <div id="admin-btn-wrap" class="hidden">
-        <button class="btn btn-primary btn-sm" onclick="window.examApp.openModal()">＋ Schedule Exam</button>
-      </div>
-      <button class="btn btn-danger btn-sm" onclick="window.examApp.logout()">Logout</button>
-    </div>
-  </nav>
+<main class="w-full md:pl-[260px] flex flex-col min-h-screen">
+  <div class="p-4 md:p-8 space-y-6 max-w-[1400px] mx-auto w-full">
 
-  <div class="page-wrapper">
-    <div class="page-header">
+    <div class="stitch-glass-card p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div>
-        <h1 class="page-header-title">📅 Exam Schedule</h1>
-        <p class="page-header-sub">Upcoming exams and assessments.</p>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#4b8eff]/15 border border-[#4b8eff]/30 text-[#adc6ff] text-xs font-mono mb-2">
+          <span class="material-symbols-outlined text-xs">quiz</span> Assessment Schedule
+        </div>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-white">Examinations & Tests</h1>
+        <p class="text-xs text-gray-400 mt-1">Midterm, final exam dates, seating arrangements, and syllabus details.</p>
+      </div>
+
+      <div class="hidden" id="admin-create-exam-wrapper">
+        <button class="btn btn-primary text-xs px-4 py-2 rounded-xl" onclick="window.examsApp?.openModal()">
+          <span class="material-symbols-outlined text-sm">add</span> Schedule Exam
+        </button>
       </div>
     </div>
 
-    <!-- Next exam countdown hero -->
-    <div id="countdown-hero-wrap"></div>
-
-    <!-- Type filter pills -->
-    <div class="exam-type-pills">
-      <button class="filter-pill active" data-et="all"      onclick="window.examApp.setFilter('all')">All</button>
-      <button class="filter-pill"        data-et="upcoming" onclick="window.examApp.setFilter('upcoming')">📅 Upcoming</button>
-      <button class="filter-pill"        data-et="Mid-Term" onclick="window.examApp.setFilter('Mid-Term')">Mid-Term</button>
-      <button class="filter-pill"        data-et="End-Term" onclick="window.examApp.setFilter('End-Term')">End-Term</button>
-      <button class="filter-pill"        data-et="Quiz"     onclick="window.examApp.setFilter('Quiz')">Quiz</button>
+    <!-- Exam Cards Container -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="exams-grid">
+      <div class="stitch-glass-card p-8 text-center text-gray-400 col-span-2">Loading examination schedule…</div>
     </div>
 
-    <!-- Exam list -->
-    <div id="exam-alert"></div>
-    <div id="exams-list" style="display:flex;flex-direction:column;gap:.875rem;"></div>
   </div>
-</div>
+</main>
 
 <script type="module" src="js/exams.js"></script>
 </body>

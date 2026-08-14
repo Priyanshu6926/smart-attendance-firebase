@@ -1,204 +1,73 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Events – Smart Attendance</title>
-  <meta name="description" content="College events, fests, hackathons and seminars. Register and stay updated." />
+  <title>Campus Events — ACADEMIA</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎪</text></svg>" />
+
+  <!-- Tailwind CSS CDN & Fonts -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: { "surface-dim": "#121317", "primary": "#4b8eff", "secondary": "#00f1fe" },
+          fontFamily: { "sans": ["Geist", "Inter", "sans-serif"], "mono": ["JetBrains Mono", "monospace"] }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
   <link rel="stylesheet" href="css/style.css" />
+  <script type="module" src="js/theme.js"></script>
   <style>
-    /* Event card */
-    .event-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      transition: var(--transition);
-      position: relative;
+    body { background-color: #050505; color: #e3e2e7; font-family: 'Geist', sans-serif; }
+    .stitch-glass-card {
+      background: rgba(26, 27, 31, 0.65);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 1rem;
     }
-    .event-card:hover { border-color: rgba(79,70,229,.3); transform: translateY(-3px); box-shadow: var(--shadow-sm); }
-
-    /* Event type color strip */
-    .event-type-strip { height: 4px; }
-    .strip-hackathon { background: linear-gradient(90deg,#4f46e5,#8b5cf6); }
-    .strip-fest      { background: linear-gradient(90deg,#ec4899,#f59e0b); }
-    .strip-seminar   { background: linear-gradient(90deg,#06b6d4,#10b981); }
-    .strip-workshop  { background: linear-gradient(90deg,#10b981,#06b6d4); }
-    .strip-sports    { background: linear-gradient(90deg,#f59e0b,#ef4444); }
-    .strip-other     { background: linear-gradient(90deg,#64748b,#94a3b8); }
-
-    .event-card-body { padding: 1.25rem 1.5rem; }
-    .event-card-header { display:flex; align-items:flex-start; justify-content:space-between; gap:.75rem; flex-wrap:wrap; margin-bottom:.75rem; }
-    .event-title { font-size:1.05rem; font-weight:800; line-height:1.3; }
-    .event-desc  { font-size:.85rem; color:var(--text-muted); line-height:1.6; margin-bottom:.875rem; }
-    .event-meta  { display:flex; gap:.75rem; flex-wrap:wrap; font-size:.78rem; color:var(--text-muted); margin-bottom:.875rem; align-items:center; }
-
-    .event-card-footer {
-      display:flex; align-items:center; justify-content:space-between;
-      padding: .875rem 1.5rem;
-      border-top: 1px solid var(--border);
-      background: var(--bg-card2);
-      flex-wrap: wrap; gap: .5rem;
-    }
-
-    /* Registration button states */
-    .reg-count-badge {
-      display: inline-flex; align-items: center; gap: .35rem;
-      font-size: .75rem; color: var(--text-muted);
-    }
-
-    /* Event type badge colors */
-    .badge-hackathon { background:rgba(79,70,229,.2);  color:var(--primary-light); }
-    .badge-fest      { background:rgba(236,72,153,.18); color:#f9a8d4; }
-    .badge-seminar   { background:rgba(6,182,212,.18);  color:#67e8f9; }
-    .badge-workshop  { background:rgba(16,185,129,.18); color:#6ee7b7; }
-    .badge-sports    { background:rgba(245,158,11,.18); color:#fcd34d; }
-    .badge-other     { background:rgba(100,116,139,.15); color:var(--text-muted); }
-
-    /* Registered indicator */
-    .registered-pill {
-      display: inline-flex; align-items: center; gap: .3rem;
-      font-size: .72rem; font-weight: 700; padding: .2rem .7rem;
-      border-radius: 999px;
-      background: rgba(16,185,129,.15); color: #6ee7b7;
-      border: 1px solid rgba(16,185,129,.3);
-    }
-
-    /* Grid layout for event cards */
-    .events-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 1.25rem;
-    }
-
-    /* Category tabs */
-    .cat-tabs { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1.25rem; }
-    .cat-tab {
-      padding:.4rem 1rem; border-radius:999px; font-size:.8rem; font-weight:600;
-      border:1.5px solid var(--border); background:transparent; color:var(--text-muted);
-      cursor:pointer; transition:var(--transition); font-family:inherit;
-    }
-    .cat-tab.active { border-color:var(--primary); background:rgba(79,70,229,.15); color:var(--primary-light); }
-
-    /* Registrations modal list */
-    .reg-item {
-      display:flex; align-items:center; gap:.75rem;
-      padding:.6rem 0; border-bottom:1px solid var(--border);
-    }
-    .reg-item:last-child { border-bottom:none; }
   </style>
 </head>
-<body>
+<body class="antialiased min-h-screen bg-[#050505] text-[#e3e2e7]">
 
-<div id="global-loader"><div class="loader big-loader"></div>Loading events…</div>
+<div id="global-loader"><div class="loader big-loader"></div> Loading events…</div>
 <div id="toast-container"></div>
 
-<!-- ═══ ADD / EDIT EVENT MODAL ═══ -->
-<div class="modal-overlay hidden" id="event-modal">
-  <div class="modal" style="max-width:520px;">
-    <button class="modal-close" onclick="window.evtApp.closeModal()">✕</button>
-    <div class="modal-title" id="event-modal-title">🎪 Create Event</div>
-    <div id="event-modal-alert"></div>
-    <div class="form-group">
-      <label>Event Title</label>
-      <input type="text" id="ev-title" placeholder="e.g. Annual Hackathon 2025" />
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
-      <div class="form-group">
-        <label>Category</label>
-        <select id="ev-type">
-          <option value="hackathon">💻 Hackathon</option>
-          <option value="fest">🎉 Fest / Cultural</option>
-          <option value="seminar">🎤 Seminar / Talk</option>
-          <option value="workshop">🛠️ Workshop</option>
-          <option value="sports">🏅 Sports Event</option>
-          <option value="other">📌 Other</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Date</label>
-        <input type="date" id="ev-date" />
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
-      <div class="form-group">
-        <label>Time</label>
-        <input type="time" id="ev-time" value="10:00" />
-      </div>
-      <div class="form-group">
-        <label>Venue</label>
-        <input type="text" id="ev-venue" placeholder="e.g. Main Auditorium" />
-      </div>
-    </div>
-    <div class="form-group">
-      <label>Description</label>
-      <textarea id="ev-desc" rows="3" placeholder="Describe the event…" style="resize:vertical;"></textarea>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
-      <div class="form-group">
-        <label>Max Participants (0 = unlimited)</label>
-        <input type="number" id="ev-max" value="0" min="0" />
-      </div>
-      <div class="form-group">
-        <label>Registration Deadline</label>
-        <input type="date" id="ev-deadline" />
-      </div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-outline" onclick="window.evtApp.closeModal()">Cancel</button>
-      <button class="btn btn-primary" id="event-save-btn" onclick="window.evtApp.saveEvent()">Create Event</button>
-    </div>
-  </div>
-</div>
+<div id="navbar-root"></div>
 
-<!-- ═══ REGISTRATIONS MODAL ═══ -->
-<div class="modal-overlay hidden" id="regs-modal">
-  <div class="modal" style="max-width:480px;">
-    <button class="modal-close" onclick="window.evtApp.closeRegsModal()">✕</button>
-    <div class="modal-title" id="regs-modal-title">👥 Registrations</div>
-    <div id="regs-modal-body"></div>
-  </div>
-</div>
+<main class="w-full md:pl-[260px] flex flex-col min-h-screen">
+  <div class="p-4 md:p-8 space-y-6 max-w-[1400px] mx-auto w-full">
 
-<!-- ═══ APP ═══ -->
-<div id="app" class="hidden fade-in">
-  <nav class="navbar">
-    <a href="#" class="navbar-brand" id="back-link">🎓 Smart Attendance</a>
-    <div class="navbar-right">
-      <span class="text-muted text-sm" id="nav-user"></span>
-      <div id="admin-btn-wrap" class="hidden">
-        <button class="btn btn-primary btn-sm" onclick="window.evtApp.openModal()">＋ Create Event</button>
-      </div>
-      <button class="btn btn-danger btn-sm" onclick="window.evtApp.logout()">Logout</button>
-    </div>
-  </nav>
-
-  <div class="page-wrapper">
-    <div class="page-header">
+    <div class="stitch-glass-card p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div>
-        <h1 class="page-header-title">🎪 Events</h1>
-        <p class="page-header-sub">College events, fests, hackathons, and seminars.</p>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#4b8eff]/15 border border-[#4b8eff]/30 text-[#adc6ff] text-xs font-mono mb-2">
+          <span class="material-symbols-outlined text-xs">festival</span> Campus Life
+        </div>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-white">Events & Seminars</h1>
+        <p class="text-xs text-gray-400 mt-1">Upcoming workshops, guest lectures, sports events, and cultural fests.</p>
       </div>
-      <div style="display:flex;align-items:center;gap:.75rem;">
-        <span class="badge badge-primary" id="events-count"></span>
+
+      <div class="hidden" id="admin-create-event-wrapper">
+        <button class="btn btn-primary text-xs px-4 py-2 rounded-xl" onclick="window.eventsApp?.openModal()">
+          <span class="material-symbols-outlined text-sm">add</span> Create Event
+        </button>
       </div>
     </div>
 
-    <!-- Category filter tabs -->
-    <div class="cat-tabs">
-      <button class="cat-tab active" data-cat="all"       onclick="window.evtApp.setFilter('all')">🌐 All</button>
-      <button class="cat-tab"        data-cat="upcoming"  onclick="window.evtApp.setFilter('upcoming')">📅 Upcoming</button>
-      <button class="cat-tab"        data-cat="hackathon" onclick="window.evtApp.setFilter('hackathon')">💻 Hackathon</button>
-      <button class="cat-tab"        data-cat="fest"      onclick="window.evtApp.setFilter('fest')">🎉 Fest</button>
-      <button class="cat-tab"        data-cat="seminar"   onclick="window.evtApp.setFilter('seminar')">🎤 Seminar</button>
-      <button class="cat-tab"        data-cat="workshop"  onclick="window.evtApp.setFilter('workshop')">🛠️ Workshop</button>
-      <button class="cat-tab"        data-cat="sports"    onclick="window.evtApp.setFilter('sports')">🏅 Sports</button>
+    <!-- Events Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="events-grid">
+      <div class="stitch-glass-card p-8 text-center text-gray-400 col-span-3">Loading campus events…</div>
     </div>
 
-    <div id="events-alert"></div>
-    <div class="events-grid" id="events-grid"></div>
   </div>
-</div>
+</main>
 
 <script type="module" src="js/events.js"></script>
 </body>

@@ -1,294 +1,71 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Report Card – Smart Attendance</title>
-  <meta name="description" content="View and print student report cards combining attendance and marks." />
+  <title>Attendance Reports — ACADEMIA</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>" />
+
+  <!-- Tailwind CSS CDN & Fonts -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: { "surface-dim": "#121317", "primary": "#4b8eff", "secondary": "#00f1fe" },
+          fontFamily: { "sans": ["Geist", "Inter", "sans-serif"], "mono": ["JetBrains Mono", "monospace"] }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
   <link rel="stylesheet" href="css/style.css" />
+  <script type="module" src="js/theme.js"></script>
   <style>
-    /* ── Report Card Layout ── */
-    .report-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 2rem;
-      max-width: 860px;
-      margin: 0 auto;
-      position: relative;
-    }
-
-    /* Accent bar across top of report */
-    .report-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 5px;
-      background: linear-gradient(90deg, var(--primary), var(--secondary));
-      border-radius: var(--radius) var(--radius) 0 0;
-    }
-
-    .report-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 1.25rem;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 1.5rem;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-
-    .report-school-name {
-      font-size: 1.3rem;
-      font-weight: 900;
-      background: linear-gradient(135deg, var(--primary-light), var(--secondary));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .report-student-info {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: .6rem 2rem;
-      margin-bottom: 1.5rem;
-      padding: 1rem 1.25rem;
-      background: var(--bg-card2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-    }
-
-    .report-info-item { display: flex; flex-direction: column; gap: .15rem; }
-    .report-info-label { font-size: .72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
-    .report-info-value { font-size: .9rem; font-weight: 600; }
-
-    /* Subject-wise marks table */
-    .report-section-title {
-      font-size: .85rem;
-      font-weight: 700;
-      color: var(--primary-light);
-      text-transform: uppercase;
-      letter-spacing: .08em;
-      margin-bottom: .75rem;
-      display: flex;
-      align-items: center;
-      gap: .5rem;
-    }
-
-    .report-summary-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: .75rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .report-summary-item {
-      text-align: center;
-      padding: .875rem;
-      background: var(--bg-card2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-    }
-
-    .report-summary-value {
-      font-size: 1.5rem;
-      font-weight: 800;
-      background: linear-gradient(135deg, var(--primary-light), var(--secondary));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .report-summary-label { font-size: .72rem; color: var(--text-muted); margin-top: .2rem; }
-
-    .result-badge {
-      display: inline-block;
-      padding: .4rem 1.5rem;
-      border-radius: 999px;
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: .05em;
-    }
-    .result-pass { background: rgba(16,185,129,.2); color: #6ee7b7; border: 2px solid rgba(16,185,129,.4); }
-    .result-fail { background: rgba(239,68,68,.18); color: #fca5a5; border: 2px solid rgba(239,68,68,.35); }
-
-    /* Print styles */
-    @media print {
-      body { background: #fff !important; color: #000 !important; }
-      .no-print { display: none !important; }
-      .navbar, .page-controls { display: none !important; }
-      .report-card {
-        background: #fff !important;
-        border: 2px solid #333 !important;
-        color: #000 !important;
-        box-shadow: none !important;
-        max-width: 100%;
-        padding: 1.5cm;
-      }
-      .report-card::before { background: #4f46e5 !important; }
-      .report-school-name { color: #4f46e5 !important; -webkit-text-fill-color: #4f46e5 !important; }
-      .report-summary-value { color: #4f46e5 !important; -webkit-text-fill-color: #4f46e5 !important; }
-      table { border-collapse: collapse; }
-      thead th { background: #eee !important; color: #000 !important; }
-      tbody tr:hover { background: transparent !important; }
-      td, th { border: 1px solid #ccc; }
-      .badge { border: 1px solid #999; color: #000 !important; background: #eee !important; }
-      .grade-badge { border: 1px solid #999 !important; color: #000 !important; background: #eee !important; }
-      .stat-card, .report-summary-item {
-        border: 1px solid #ccc !important;
-        background: #f9f9f9 !important;
-      }
-      .result-pass { background: #e8f5e9 !important; color: #2e7d32 !important; border-color: #4caf50 !important; }
-      .result-fail { background: #ffebee !important; color: #c62828 !important; border-color: #f44336 !important; }
+    body { background-color: #050505; color: #e3e2e7; font-family: 'Geist', sans-serif; }
+    .stitch-glass-card {
+      background: rgba(26, 27, 31, 0.65);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 1rem;
     }
   </style>
 </head>
-<body>
+<body class="antialiased min-h-screen bg-[#050505] text-[#e3e2e7]">
 
-<div id="global-loader">
-  <div class="loader big-loader"></div>
-  Loading report card…
-</div>
-
+<div id="global-loader"><div class="loader big-loader"></div> Loading report…</div>
 <div id="toast-container"></div>
 
-<div id="app" class="hidden fade-in">
-  <!-- Navbar (hidden on print) -->
-  <nav class="navbar no-print">
-    <a href="#" class="navbar-brand" id="back-nav-link">🎓 Smart Attendance</a>
-    <div class="navbar-right">
-      <span class="text-muted text-sm" id="nav-user-label"></span>
-      <button class="btn btn-outline btn-sm" onclick="window.reportApp.logout()">Logout</button>
-    </div>
-  </nav>
+<div id="navbar-root"></div>
 
-  <div class="page-wrapper">
+<main class="w-full md:pl-[260px] flex flex-col min-h-screen">
+  <div class="p-4 md:p-8 space-y-6 max-w-[1400px] mx-auto w-full">
 
-    <!-- Controls (hidden on print) -->
-    <div class="page-controls no-print mb-3" style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+    <div class="stitch-glass-card p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div>
-        <h1 style="font-size:1.4rem;font-weight:800;">📄 Report Cards</h1>
-        <p class="text-muted text-sm mt-1" id="report-subtitle">Select a student to generate their report card.</p>
-      </div>
-      <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-left:auto;">
-        <!-- Student selector (admin only) -->
-        <div id="student-selector-wrap" class="hidden">
-          <select id="student-selector" onchange="window.reportApp.loadReport(this.value)" style="min-width:200px;">
-            <option value="">— Select Student —</option>
-          </select>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#4b8eff]/15 border border-[#4b8eff]/30 text-[#adc6ff] text-xs font-mono mb-2">
+          <span class="material-symbols-outlined text-xs">description</span> Official Transcript
         </div>
-        <button class="btn btn-primary" onclick="window.print()">🖨️ Print / Save PDF</button>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-white">Attendance Report Card</h1>
+        <p class="text-xs text-gray-400 mt-1">Consolidated attendance summary, eligibility status, and download PDF option.</p>
       </div>
+
+      <button class="btn btn-primary text-xs px-4 py-2 rounded-xl" onclick="window.print()">
+        <span class="material-symbols-outlined text-sm">print</span> Print Report
+      </button>
     </div>
 
-    <!-- ── REPORT CARD ── -->
-    <div class="report-card" id="report-card">
-
-      <!-- Header -->
-      <div class="report-header">
-        <div>
-          <div class="report-school-name">🎓 Smart Attendance System</div>
-          <div class="text-muted text-sm mt-1">Academic Performance Report</div>
-        </div>
-        <div style="text-align:right;">
-          <div style="font-size:.8rem;color:var(--text-muted);">Generated on</div>
-          <div style="font-weight:600;font-size:.875rem;" id="report-date">—</div>
-          <div class="mt-1" id="result-badge-wrap"></div>
-        </div>
-      </div>
-
-      <!-- Student Info -->
-      <div class="report-student-info" id="student-info-grid">
-        <div class="report-info-item">
-          <span class="report-info-label">Student Name</span>
-          <span class="report-info-value" id="r-name">—</span>
-        </div>
-        <div class="report-info-item">
-          <span class="report-info-label">Roll Number</span>
-          <span class="report-info-value" id="r-roll">—</span>
-        </div>
-        <div class="report-info-item">
-          <span class="report-info-label">Email</span>
-          <span class="report-info-value" id="r-email">—</span>
-        </div>
-        <div class="report-info-item">
-          <span class="report-info-label">Academic Year</span>
-          <span class="report-info-value" id="r-year">—</span>
-        </div>
-      </div>
-
-      <!-- Summary Stats -->
-      <div class="report-section-title">📊 Summary</div>
-      <div class="report-summary-row">
-        <div class="report-summary-item">
-          <div class="report-summary-value" id="r-attendance-pct">—</div>
-          <div class="report-summary-label">Attendance %</div>
-        </div>
-        <div class="report-summary-item">
-          <div class="report-summary-value" id="r-total-marks-pct">—</div>
-          <div class="report-summary-label">Overall Marks %</div>
-        </div>
-        <div class="report-summary-item">
-          <div class="report-summary-value" id="r-subjects-count">—</div>
-          <div class="report-summary-label">Subjects</div>
-        </div>
-        <div class="report-summary-item">
-          <div class="report-summary-value" id="r-overall-grade">—</div>
-          <div class="report-summary-label">Overall Grade</div>
-        </div>
-      </div>
-
-      <!-- Attendance Section -->
-      <div class="report-section-title">📅 Attendance by Subject</div>
-      <div class="table-wrapper mb-3">
-        <table>
-          <thead>
-            <tr>
-              <th>Subject</th>
-              <th>Total Classes</th>
-              <th>Present</th>
-              <th>Absent</th>
-              <th>Attendance %</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="attendance-table-body">
-            <tr><td colspan="6" class="text-center text-muted" style="padding:1.5rem;">Loading…</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Marks Section -->
-      <div class="report-section-title">📝 Marks by Subject & Exam</div>
-      <div class="table-wrapper mb-3">
-        <table>
-          <thead>
-            <tr>
-              <th>Subject</th>
-              <th>Exam Type</th>
-              <th>Marks Obtained</th>
-              <th>Max Marks</th>
-              <th>Percentage</th>
-              <th>Grade</th>
-            </tr>
-          </thead>
-          <tbody id="marks-table-body">
-            <tr><td colspan="6" class="text-center text-muted" style="padding:1.5rem;">Loading…</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Footer -->
-      <div style="margin-top:2rem; padding-top:1rem; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
-        <div class="text-muted text-xs">This report is system-generated by Smart Attendance System.</div>
-        <div class="text-muted text-xs" id="r-generated-at"></div>
-      </div>
-
+    <!-- Report Body Container -->
+    <div class="stitch-glass-card p-8 space-y-6" id="report-container">
+      <p class="text-gray-400 text-center py-8 text-sm">Generating report data…</p>
     </div>
 
   </div>
-</div>
+</main>
 
 <script type="module" src="js/report.js"></script>
 </body>

@@ -1,254 +1,87 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Student ID Card – Smart Attendance</title>
-  <meta name="description" content="Generate and print your digital student ID card." />
+  <title>Digital ID Card — ACADEMIA</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪪</text></svg>" />
-  <link rel="stylesheet" href="css/style.css" />
-  <style>
-    /* ── ID Card ── */
-    .id-card-wrapper {
-      display: flex; justify-content: center; margin-bottom: 2rem;
-    }
 
-    .id-card {
-      width: 380px;
-      background: linear-gradient(145deg, #12122a, #0a0a1e);
-      border: 1px solid rgba(79,70,229,.4);
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 40px rgba(79,70,229,.15);
-      position: relative;
-      font-family: 'Inter', sans-serif;
-    }
-
-    /* Holographic shimmer overlay */
-    .id-card::before {
-      content: '';
-      position: absolute; inset: 0;
-      background: linear-gradient(135deg,
-        transparent 0%, rgba(255,255,255,.03) 25%,
-        transparent 50%, rgba(255,255,255,.02) 75%, transparent 100%);
-      pointer-events: none;
-      border-radius: 20px;
-    }
-
-    /* Top accent strip */
-    .id-card-top {
-      height: 7px;
-      background: linear-gradient(90deg, var(--primary), var(--secondary), #8b5cf6);
-    }
-
-    /* Institution header */
-    .id-card-header {
-      padding: 1.25rem 1.5rem .75rem;
-      border-bottom: 1px solid rgba(255,255,255,.06);
-      display: flex; align-items: center; gap: .875rem;
-    }
-    .id-card-logo {
-      width: 44px; height: 44px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--primary), var(--secondary));
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.3rem; flex-shrink: 0;
-    }
-    .id-card-inst-name  { font-size: .9rem; font-weight: 800; color: #f1f5f9; }
-    .id-card-inst-sub   { font-size: .7rem; color: rgba(255,255,255,.45); margin-top: .1rem; }
-
-    /* Photo + info section */
-    .id-card-body {
-      display: flex; gap: 1.25rem; padding: 1.25rem 1.5rem;
-      align-items: flex-start;
-    }
-
-    .id-card-photo {
-      width: 80px; height: 96px; border-radius: 12px; flex-shrink: 0;
-      background: linear-gradient(135deg, var(--primary), #8b5cf6);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 2.2rem; font-weight: 900; color: rgba(255,255,255,.9);
-      border: 2px solid rgba(79,70,229,.4);
-    }
-
-    .id-card-info { flex: 1; min-width: 0; }
-    .id-card-name { font-size: 1.1rem; font-weight: 900; color: #f1f5f9; margin-bottom: .75rem; line-height: 1.2; }
-    .id-card-field { margin-bottom: .45rem; }
-    .id-card-field-label {
-      font-size: .6rem; color: rgba(255,255,255,.4);
-      text-transform: uppercase; letter-spacing: .08em;
-    }
-    .id-card-field-value {
-      font-size: .78rem; font-weight: 600; color: rgba(255,255,255,.85);
-    }
-
-    /* Footer strip */
-    .id-card-footer {
-      padding: .625rem 1.5rem;
-      background: rgba(79,70,229,.1);
-      border-top: 1px solid rgba(79,70,229,.2);
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .id-card-footer-text { font-size: .65rem; color: rgba(255,255,255,.35); }
-
-    /* Barcode simulation */
-    .id-card-barcode {
-      display: flex; gap: 1.5px; align-items: flex-end; height: 28px;
-    }
-    .id-card-barcode span {
-      display: block; background: rgba(255,255,255,.3); border-radius: 1px;
-      width: 2px;
-    }
-
-    /* Status chip on card */
-    .id-card-status {
-      display: inline-block; padding: .15rem .6rem; border-radius: 999px;
-      font-size: .62rem; font-weight: 700; letter-spacing: .04em;
-      background: rgba(16,185,129,.2); color: #6ee7b7;
-      border: 1px solid rgba(16,185,129,.35);
-    }
-
-    /* ── Selector (admin) ── */
-    .id-selector-row {
-      display: flex; gap: .75rem; align-items: center; flex-wrap: wrap;
-      margin-bottom: 1.5rem;
-    }
-
-    /* Print styles */
-    @media print {
-      body { background: #fff !important; }
-      .no-print { display: none !important; }
-      .navbar, .page-controls { display: none !important; }
-      .id-card {
-        background: #fff !important;
-        border: 2px solid #4f46e5 !important;
-        box-shadow: none !important;
-        color: #000 !important;
-        width: 340px !important;
+  <!-- Tailwind CSS CDN & Fonts -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: { "surface-dim": "#121317", "primary": "#4b8eff", "secondary": "#00f1fe" },
+          fontFamily: { "sans": ["Geist", "Inter", "sans-serif"], "mono": ["JetBrains Mono", "monospace"] }
+        }
       }
-      .id-card-top { background: #4f46e5 !important; }
-      .id-card-header { border-bottom-color: #e2e8f0 !important; }
-      .id-card-inst-name  { color: #1e1b4b !important; }
-      .id-card-inst-sub   { color: #64748b !important; }
-      .id-card-name       { color: #1e1b4b !important; }
-      .id-card-field-label { color: #94a3b8 !important; }
-      .id-card-field-value { color: #1e293b !important; }
-      .id-card-footer { background: #f1f5f9 !important; border-top-color: #e2e8f0 !important; }
-      .id-card-footer-text { color: #94a3b8 !important; }
-      .id-card-barcode span { background: #64748b !important; }
-      .id-card-status { background: #dcfce7 !important; color: #166534 !important; border-color: #86efac !important; }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="module" src="js/theme.js"></script>
+  <style>
+    body { background-color: #050505; color: #e3e2e7; font-family: 'Geist', sans-serif; }
+    .stitch-glass-card {
+      background: rgba(26, 27, 31, 0.65);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 1rem;
     }
   </style>
 </head>
-<body>
+<body class="antialiased min-h-screen bg-[#050505] text-[#e3e2e7]">
 
-<div id="global-loader"><div class="loader big-loader"></div>Loading ID card…</div>
+<div id="global-loader"><div class="loader big-loader"></div> Loading ID card…</div>
 <div id="toast-container"></div>
 
-<div id="app" class="hidden fade-in">
-  <nav class="navbar no-print">
-    <a href="#" class="navbar-brand" id="back-link">🎓 Smart Attendance</a>
-    <div class="navbar-right">
-      <span class="text-muted text-sm" id="nav-user"></span>
-      <button class="btn btn-danger btn-sm" onclick="window.idApp.logout()">Logout</button>
+<div id="navbar-root"></div>
+
+<main class="w-full md:pl-[260px] flex flex-col min-h-screen">
+  <div class="p-4 md:p-8 space-y-6 max-w-[800px] mx-auto w-full">
+
+    <div class="stitch-glass-card p-6 text-center">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#4b8eff]/15 border border-[#4b8eff]/30 text-[#adc6ff] text-xs font-mono mb-2">
+        <span class="material-symbols-outlined text-xs">badge</span> Digital Identification
+      </div>
+      <h1 class="text-2xl md:text-3xl font-extrabold text-white">Student ID Card</h1>
+      <p class="text-xs text-gray-400 mt-1">Official digital identity card with QR code verification.</p>
     </div>
-  </nav>
 
-  <div class="page-wrapper">
-
-    <div class="no-print">
-      <div class="flex-between mb-3" style="flex-wrap:wrap;gap:1rem;">
+    <!-- ID Card Container -->
+    <div class="stitch-glass-card p-8 relative overflow-hidden max-w-md mx-auto space-y-6 border border-[#4b8eff]/30 shadow-2xl" id="id-card-element">
+      <div class="flex justify-between items-start border-b border-white/10 pb-4">
         <div>
-          <h1 class="page-header-title">🪪 Student ID Card</h1>
-          <p class="text-muted text-sm mt-1">Digital identity card. Use Print / Save PDF to keep a copy.</p>
+          <h2 class="font-extrabold text-xl text-white tracking-tight">ACADEMIA</h2>
+          <p class="text-[10px] font-mono text-[#00f1fe] uppercase">COLLEGE OF ENGINEERING</p>
         </div>
-        <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
-          <button class="btn btn-outline" onclick="window.idApp.toggleTheme()" id="theme-toggle-btn">🌙 Dark Card</button>
-          <button class="btn btn-primary" onclick="window.print()">🖨️ Print / Save PDF</button>
+        <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">VERIFIED</span>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div class="w-20 h-20 rounded-2xl bg-gradient-to-r from-[#4b8eff] to-[#00f1fe] flex items-center justify-center font-extrabold text-3xl text-white shadow-xl flex-shrink-0" id="id-avatar">
+          S
+        </div>
+        <div class="space-y-1">
+          <h3 class="font-bold text-lg text-white" id="id-name">Student Name</h3>
+          <p class="text-xs font-mono text-[#adc6ff]" id="id-roll">Roll: CS2026-001</p>
+          <p class="text-xs text-gray-400" id="id-dept">Dept: Computer Science</p>
         </div>
       </div>
 
-      <!-- Admin: student selector -->
-      <div id="student-selector-row" class="hidden no-print mb-3">
-        <label class="text-sm text-muted" style="display:block;margin-bottom:.4rem;">Select student to generate ID card:</label>
-        <select id="student-sel" style="max-width:360px;" onchange="window.idApp.loadCard(this.value)">
-          <option value="">— Select Student —</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- ID Card -->
-    <div class="id-card-wrapper">
-      <div class="id-card" id="id-card">
-        <div class="id-card-top"></div>
-        <div class="id-card-header">
-          <div class="id-card-logo">🎓</div>
-          <div>
-            <div class="id-card-inst-name" id="inst-name">Smart Attendance System</div>
-            <div class="id-card-inst-sub">STUDENT IDENTITY CARD</div>
-          </div>
-        </div>
-        <div class="id-card-body">
-          <div class="id-card-photo" id="card-photo">?</div>
-          <div class="id-card-info">
-            <div class="id-card-name" id="card-name">Loading…</div>
-            <div class="id-card-field">
-              <div class="id-card-field-label">Roll Number</div>
-              <div class="id-card-field-value" id="card-roll">—</div>
-            </div>
-            <div class="id-card-field">
-              <div class="id-card-field-label">Email</div>
-              <div class="id-card-field-value" id="card-email">—</div>
-            </div>
-            <div class="id-card-field">
-              <div class="id-card-field-label">Academic Year</div>
-              <div class="id-card-field-value" id="card-year">—</div>
-            </div>
-            <div class="id-card-field">
-              <div class="id-card-field-label">Status</div>
-              <div><span class="id-card-status">ACTIVE</span></div>
-            </div>
-          </div>
-        </div>
-        <div class="id-card-footer">
-          <div>
-            <div class="id-card-footer-text">Valid for Academic Year</div>
-            <div class="id-card-footer-text" id="card-validity" style="color:rgba(255,255,255,.6);font-weight:600;"></div>
-          </div>
-          <div class="id-card-barcode" id="card-barcode"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Editable fields (student can customize) -->
-    <div class="card no-print" style="max-width:520px;margin:0 auto;" id="edit-section">
-      <div class="section-title">✏️ Customize Card Details</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
-        <div class="form-group">
-          <label>Institution Name</label>
-          <input type="text" id="inst-input" value="Smart Attendance System" oninput="window.idApp.updateCard()" />
-        </div>
-        <div class="form-group">
-          <label>Academic Year</label>
-          <input type="text" id="year-input" placeholder="e.g. 2024–25" oninput="window.idApp.updateCard()" />
-        </div>
-        <div class="form-group">
-          <label>Branch / Department</label>
-          <input type="text" id="branch-input" placeholder="e.g. Information Technology" oninput="window.idApp.updateCard()" />
-        </div>
-        <div class="form-group">
-          <label>Year of Study</label>
-          <select id="studyyear-input" onchange="window.idApp.updateCard()">
-            <option value="1st Year">1st Year</option>
-            <option value="2nd Year">2nd Year</option>
-            <option value="3rd Year" selected>3rd Year</option>
-            <option value="4th Year">4th Year</option>
-          </select>
-        </div>
+      <div class="pt-4 border-t border-white/10 flex justify-between items-center text-xs font-mono text-gray-400">
+        <div>Valid: <span class="text-white">2026-2027</span></div>
+        <div class="text-[#00f1fe]">SMART-ID</div>
       </div>
     </div>
 
   </div>
-</div>
+</main>
 
 <script type="module" src="js/idcard.js"></script>
 </body>

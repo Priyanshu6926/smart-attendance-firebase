@@ -1,206 +1,82 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Leaderboard – Smart Attendance</title>
-  <meta name="description" content="Class leaderboard ranking students by attendance and academic performance." />
+  <title>Attendance Leaderboard — ACADEMIA</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>" />
+
+  <!-- Tailwind CSS CDN & Fonts -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: { "surface-dim": "#121317", "primary": "#4b8eff", "secondary": "#00f1fe" },
+          fontFamily: { "sans": ["Geist", "Inter", "sans-serif"], "mono": ["JetBrains Mono", "monospace"] }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
   <link rel="stylesheet" href="css/style.css" />
+  <script type="module" src="js/theme.js"></script>
   <style>
-    /* Podium */
-    .podium {
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 1rem;
-      margin-bottom: 2.5rem;
-      padding: 1.5rem 1rem 0;
+    body { background-color: #050505; color: #e3e2e7; font-family: 'Geist', sans-serif; }
+    .stitch-glass-card {
+      background: rgba(26, 27, 31, 0.65);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 1rem;
     }
-
-    .podium-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: .5rem;
-    }
-
-    .podium-avatar {
-      width: 60px; height: 60px;
-      border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.4rem; font-weight: 900;
-      border: 3px solid transparent;
-    }
-    .podium-avatar.gold   { background: linear-gradient(135deg,#f59e0b,#fbbf24); border-color:#fbbf24; color:#fff; }
-    .podium-avatar.silver { background: linear-gradient(135deg,#94a3b8,#cbd5e1); border-color:#cbd5e1; color:#fff; }
-    .podium-avatar.bronze { background: linear-gradient(135deg,#b45309,#d97706); border-color:#d97706; color:#fff; }
-
-    .podium-name  { font-size: .8rem; font-weight: 700; text-align: center; max-width: 90px; }
-    .podium-score { font-size: .75rem; color: var(--text-muted); }
-
-    .podium-block {
-      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-      width: 90px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.5rem;
-    }
-    .podium-block.gold   { height: 90px;  background: linear-gradient(180deg, rgba(245,158,11,.3), rgba(245,158,11,.1)); border: 1px solid rgba(245,158,11,.4); }
-    .podium-block.silver { height: 65px;  background: linear-gradient(180deg, rgba(148,163,184,.2), rgba(148,163,184,.05)); border: 1px solid rgba(148,163,184,.3); }
-    .podium-block.bronze { height: 45px;  background: linear-gradient(180deg, rgba(180,83,9,.2), rgba(180,83,9,.05)); border: 1px solid rgba(180,83,9,.3); }
-
-    /* Sort selector */
-    .sort-tabs {
-      display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.25rem;
-    }
-    .sort-tab {
-      padding: .4rem 1rem;
-      border-radius: 999px;
-      font-size: .8rem; font-weight: 600;
-      border: 1.5px solid var(--border);
-      background: transparent; color: var(--text-muted);
-      cursor: pointer; transition: var(--transition);
-      font-family: inherit;
-    }
-    .sort-tab.active {
-      border-color: var(--primary);
-      background: rgba(79,70,229,.15);
-      color: var(--primary-light);
-    }
-
-    /* Leaderboard table row */
-    .lb-rank {
-      width: 36px; height: 36px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: .8rem; font-weight: 800;
-      flex-shrink: 0;
-    }
-    .lb-rank.rank-1 { background: linear-gradient(135deg,#f59e0b,#fbbf24); color:#fff; }
-    .lb-rank.rank-2 { background: linear-gradient(135deg,#94a3b8,#cbd5e1); color:#fff; }
-    .lb-rank.rank-3 { background: linear-gradient(135deg,#b45309,#d97706); color:#fff; }
-    .lb-rank.rank-n { background: var(--bg-card2); color: var(--text-muted); }
-
-    .lb-avatar {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--primary), var(--secondary));
-      display: flex; align-items: center; justify-content: center;
-      font-size: .85rem; font-weight: 700; color: #fff; flex-shrink: 0;
-    }
-
-    .you-indicator {
-      font-size: .7rem;
-      background: rgba(79,70,229,.2);
-      color: var(--primary-light);
-      border: 1px solid rgba(79,70,229,.35);
-      border-radius: 999px;
-      padding: .1rem .5rem;
-      margin-left: .5rem;
-    }
-
-    /* Prediction widget */
-    .prediction-card {
-      background: linear-gradient(135deg, rgba(79,70,229,.12), rgba(6,182,212,.08));
-      border: 1px solid rgba(79,70,229,.25);
-      border-radius: var(--radius);
-      padding: 1.5rem;
-      margin-bottom: 1.5rem;
-    }
-    .prediction-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1rem;
-      margin-top: 1rem;
-    }
-    .prediction-item {
-      background: rgba(255,255,255,.04);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: .875rem 1rem;
-    }
-    .prediction-label { font-size: .75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .35rem; }
-    .prediction-value { font-size: 1.25rem; font-weight: 800; }
-    .prediction-sub   { font-size: .75rem; color: var(--text-muted); margin-top: .2rem; }
   </style>
 </head>
-<body>
+<body class="antialiased min-h-screen bg-[#050505] text-[#e3e2e7]">
 
-<div id="global-loader">
-  <div class="loader big-loader"></div>
-  Loading leaderboard…
-</div>
-
+<div id="global-loader"><div class="loader big-loader"></div> Loading leaderboard…</div>
 <div id="toast-container"></div>
 
-<div id="app" class="hidden fade-in">
-  <nav class="navbar">
-    <a href="#" class="navbar-brand" id="back-link">🎓 Smart Attendance</a>
-    <div class="navbar-right">
-      <span class="text-muted text-sm" id="nav-user"></span>
-      <a href="report.html" class="btn btn-outline btn-sm">📄 My Report</a>
-      <button class="btn btn-danger btn-sm" onclick="window.lbApp.logout()">Logout</button>
-    </div>
-  </nav>
+<div id="navbar-root"></div>
 
-  <div class="page-wrapper">
+<main class="w-full md:pl-[260px] flex flex-col min-h-screen">
+  <div class="p-4 md:p-8 space-y-6 max-w-[1400px] mx-auto w-full">
 
-    <div class="page-header">
+    <div class="stitch-glass-card p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div>
-        <h1 class="page-header-title">🏆 Class Leaderboard</h1>
-        <p class="text-muted text-sm mt-1">Students ranked by performance. Updated in real time.</p>
-      </div>
-      <div id="last-updated" class="text-muted text-xs" style="align-self:flex-end;"></div>
-    </div>
-
-    <!-- ── Attendance Prediction (students only) ── -->
-    <div class="prediction-card" id="prediction-card">
-      <div style="font-size:1rem;font-weight:700;">🔮 Your Attendance Prediction</div>
-      <p class="text-muted text-sm mt-1">Based on your current pace</p>
-      <div class="prediction-grid" id="prediction-grid">
-        <p class="text-muted" style="padding:.5rem 0;">Loading prediction…</p>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#4b8eff]/15 border border-[#4b8eff]/30 text-[#adc6ff] text-xs font-mono mb-2">
+          <span class="material-symbols-outlined text-xs">emoji_events</span> Punctuality Rankings
+        </div>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-white">Attendance Leaderboard</h1>
+        <p class="text-xs text-gray-400 mt-1">Top performing students with flawless attendance records.</p>
       </div>
     </div>
 
-    <!-- ── Podium (top 3) ── -->
-    <div class="card mb-3" id="podium-wrap">
-      <div class="section-title">🥇 Top Performers</div>
-      <div class="podium" id="podium"></div>
-    </div>
-
-    <!-- ── Full Rankings ── -->
-    <div class="card">
-      <div class="section-title">
-        📊 Full Rankings
-        <span class="text-muted text-sm" id="lb-count" style="margin-left:auto;"></span>
-      </div>
-
-      <!-- Sort tabs -->
-      <div class="sort-tabs" id="sort-tabs">
-        <button class="sort-tab active" data-sort="combined" onclick="window.lbApp.setSort('combined')">🎯 Combined Score</button>
-        <button class="sort-tab"       data-sort="attendance" onclick="window.lbApp.setSort('attendance')">📅 Attendance %</button>
-        <button class="sort-tab"       data-sort="marks"      onclick="window.lbApp.setSort('marks')">📝 Marks %</button>
-      </div>
-
-      <div class="table-wrapper">
-        <table>
-          <thead>
+    <!-- Leaderboard Table Card -->
+    <div class="stitch-glass-card p-6">
+      <div class="table-wrapper overflow-x-auto rounded-xl border border-white/10">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-white/5 text-gray-300 font-mono uppercase tracking-wider">
             <tr>
-              <th>Rank</th>
-              <th></th>
-              <th>Student</th>
-              <th>Attendance</th>
-              <th>Marks</th>
-              <th>Combined Score</th>
+              <th class="p-3">Rank</th>
+              <th class="p-3">Student</th>
+              <th class="p-3">Roll No</th>
+              <th class="p-3">Classes Present</th>
+              <th class="p-3">Attendance Rate</th>
             </tr>
           </thead>
-          <tbody id="lb-tbody">
-            <tr><td colspan="6" class="text-center text-muted" style="padding:2rem;">Loading…</td></tr>
+          <tbody id="leaderboard-tbody" class="divide-y divide-white/5 text-gray-200">
+            <tr><td colspan="5" class="p-6 text-center text-gray-400">Loading rankings…</td></tr>
           </tbody>
         </table>
       </div>
     </div>
 
   </div>
-</div>
+</main>
 
 <script type="module" src="js/leaderboard.js"></script>
 </body>

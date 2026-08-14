@@ -1,377 +1,363 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Student Dashboard – Smart Attendance</title>
+  <title>Student Portal — Smart Attendance System</title>
   <meta name="description" content="Student dashboard to mark and view attendance with subject analytics and calendar." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>" />
   <link rel="manifest" href="manifest.json" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-container": "#1e1f23",
+            "surface-dim": "#121317",
+            "surface": "#121317",
+            "surface-card": "rgba(26, 27, 31, 0.7)",
+            "primary": "#4b8eff",
+            "primary-dark": "#005bc1",
+            "primary-fixed-dim": "#adc6ff",
+            "secondary": "#00f1fe",
+            "secondary-fixed-dim": "#00dbe7",
+            "on-surface": "#e3e2e7",
+            "on-surface-variant": "#c1c6d7",
+            "outline-variant": "rgba(255,255,255,0.12)"
+          },
+          fontFamily: {
+            "sans": ["Geist", "Inter", "sans-serif"],
+            "mono": ["JetBrains Mono", "monospace"]
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
   <link rel="stylesheet" href="css/style.css" />
   <script type="module" src="js/theme.js"></script>
 
   <style>
-    /* ── Mark Attendance Button ── */
-    .mark-btn-wrap { text-align: center; padding: 1.5rem 0 1rem; }
-
-    .mark-btn {
-      width: 150px; height: 150px;
-      border-radius: 50%;
-      font-size: .9rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, var(--primary), var(--secondary));
-      border: none;
-      color: #fff;
-      cursor: pointer;
-      transition: var(--transition-slow);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: .35rem;
-      margin: 0 auto;
-      position: relative;
+    body {
+      background-color: #050505;
+      color: #e3e2e7;
+      font-family: 'Geist', sans-serif;
     }
-    .mark-btn::before {
-      content: '';
-      position: absolute;
-      inset: -6px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--primary), var(--secondary));
-      opacity: 0;
-      z-index: -1;
-      transition: var(--transition);
-      filter: blur(12px);
+    
+    /* Stitch MCP Glassmorphism */
+    .stitch-glass-card {
+      background: rgba(26, 27, 31, 0.65);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 1rem;
     }
-    .mark-btn:hover:not(:disabled)::before { opacity: .5; }
-    .mark-btn:hover:not(:disabled) {
-      transform: scale(1.07);
-      box-shadow: 0 0 0 18px rgba(79,70,229,.12), 0 20px 50px rgba(79,70,229,.3);
+    
+    /* Pulse Animation for Punch-in */
+    @keyframes softPulse {
+      0% { box-shadow: 0 0 0 0 rgba(75, 142, 255, 0.5); }
+      70% { box-shadow: 0 0 0 25px rgba(75, 142, 255, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(75, 142, 255, 0); }
     }
-    .mark-btn:active:not(:disabled) { transform: scale(.97); }
-    .mark-btn:disabled {
-      background: linear-gradient(135deg, #2d2d4a, #3a3a5c);
-      cursor: not-allowed;
+    .punch-btn-glow {
+      animation: softPulse 2.5s infinite cubic-bezier(0.66, 0, 0, 1);
+      background: linear-gradient(135deg, #005bc1, #4b8eff);
     }
-    .mark-btn .emoji { font-size: 2rem; }
-
-    /* ── Clock ── */
-    .datetime-display {
-      font-size: .85rem;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: .4rem;
-    }
-
-    /* ── Threshold alert banner ── */
-    .threshold-banner {
-      background: rgba(239,68,68,.1);
-      border: 1px solid rgba(239,68,68,.25);
-      border-radius: var(--radius-sm);
-      padding: .875rem 1rem;
-      font-size: .875rem;
-      font-weight: 500;
-      color: #fca5a5;
-      display: flex;
-      align-items: flex-start;
-      gap: .6rem;
-      margin-bottom: 1rem;
-    }
-
-    /* ── Session status bar ── */
-    .session-status-bar {
-      display: flex;
-      align-items: center;
-      gap: .75rem;
-      padding: .7rem 1rem;
-      border-radius: var(--radius-xs);
-      font-size: .82rem;
-      font-weight: 500;
-      margin-bottom: .75rem;
-    }
-    .session-status-bar.open   { background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.25); color: #6ee7b7; }
-    .session-status-bar.closed { background: rgba(100,116,139,.1); border: 1px solid rgba(100,116,139,.2);  color: var(--text-muted); }
-
-    /* Profile card */
-    .profile-header {
-      display: flex;
-      align-items: center;
-      gap: 1.25rem;
-      margin-bottom: 1.25rem;
-      padding-bottom: 1.25rem;
-      border-bottom: 1px solid var(--border);
+    .punch-btn-glow:hover {
+      box-shadow: 0 0 35px rgba(75, 142, 255, 0.7);
+      transform: scale(1.05);
     }
   </style>
 </head>
-<body>
+<body class="antialiased min-h-screen flex bg-[#050505] text-[#e3e2e7]">
 
+<!-- Global Loader -->
 <div id="global-loader">
   <div class="loader big-loader"></div>
-  Loading dashboard…
+  Loading student dashboard…
 </div>
 
+<!-- Toast Container -->
 <div id="toast-container"></div>
 
-<div id="app" class="hidden fade-in">
+<div id="app" class="hidden w-full flex min-h-screen">
 
-  <!-- Mobile overlay + slide menu -->
-  <div class="nav-mobile-overlay" id="nav-overlay" onclick="window.studentApp.closeMenu()"></div>
-  <div class="nav-mobile-menu" id="nav-menu">
-    <div class="nav-mobile-header">
-      <span class="nav-mobile-title">🎓 Smart Attendance</span>
-      <button class="nav-mobile-close" onclick="window.studentApp.closeMenu()">✕</button>
+  <!-- SideNavBar (Stitch MCP 7684729955838081963) -->
+  <aside class="hidden md:flex flex-col h-full py-6 w-[260px] fixed left-0 top-0 bg-[#121317]/80 backdrop-blur-[20px] border-r border-white/10 shadow-2xl z-50">
+    <div class="px-6 mb-8">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🎓</span>
+        <h1 class="font-bold text-xl tracking-tight text-white">ACADEMIA</h1>
+      </div>
+      <p class="font-mono text-[11px] text-gray-400 mt-1 uppercase tracking-widest">Smart Attendance</p>
     </div>
-    <div class="nav-mobile-section-label">Smart Features</div>
-    <a href="announcements.html" class="nav-mobile-link"><span class="nav-link-icon">📣</span> Notices</a>
-    <a href="analytics.html"    class="nav-mobile-link"><span class="nav-link-icon">📊</span> Analytics</a>
-    <a href="leave.html"        class="nav-mobile-link"><span class="nav-link-icon">🏖️</span> Apply Leave</a>
-    <div class="nav-mobile-section-label">Academic</div>
-    <a href="timetable.html"   class="nav-mobile-link"><span class="nav-link-icon">🗓️</span> Schedule</a>
-    <a href="assignments.html" class="nav-mobile-link"><span class="nav-link-icon">📋</span> Assignments</a>
-    <a href="materials.html"   class="nav-mobile-link"><span class="nav-link-icon">📚</span> Study Notes</a>
-    <a href="exams.html"       class="nav-mobile-link"><span class="nav-link-icon">📅</span> Exam Schedule</a>
-    <a href="report.html"      class="nav-mobile-link"><span class="nav-link-icon">📄</span> Report Card</a>
-    <a href="leaderboard.html" class="nav-mobile-link"><span class="nav-link-icon">🏆</span> Leaderboard</a>
-    <div class="nav-mobile-section-label">Campus</div>
-    <a href="events.html"  class="nav-mobile-link"><span class="nav-link-icon">🎪</span> Events</a>
-    <a href="library.html" class="nav-mobile-link"><span class="nav-link-icon">📖</span> Library</a>
-    <a href="fees.html"    class="nav-mobile-link"><span class="nav-link-icon">💰</span> Fees</a>
-    <a href="idcard.html"  class="nav-mobile-link"><span class="nav-link-icon">🪪</span> ID Card</a>
-    <div class="nav-mobile-section-label">Account</div>
-    <a href="profile.html" class="nav-mobile-link"><span class="nav-link-icon">👤</span> Profile</a>
-    <button class="btn btn-danger btn-sm" style="margin-top:.5rem;" onclick="window.studentApp.logout()">Logout</button>
-  </div>
 
-  <!-- ═══ NAVBAR ═══ -->
-  <nav class="navbar">
-    <a href="index.html" class="navbar-brand">🎓 Smart Attendance</a>
-    <div class="navbar-right">
-      <div class="datetime-display">🕐 <span id="clock"></span></div>
+    <nav class="flex flex-col gap-1.5 px-3 flex-grow">
+      <a href="student.html" class="flex items-center gap-3 py-3 px-4 rounded-xl border-l-4 border-[#00f1fe] bg-[#4b8eff]/15 text-[#00f1fe] font-medium transition-all">
+        <span class="material-symbols-outlined">dashboard</span>
+        <span class="text-sm">Dashboard</span>
+      </a>
+      <a href="student.html#mark-card" class="flex items-center gap-3 py-3 px-4 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition-all">
+        <span class="material-symbols-outlined">fingerprint</span>
+        <span class="text-sm">Attendance</span>
+      </a>
+      <a href="announcements.html" class="flex items-center gap-3 py-3 px-4 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition-all">
+        <span class="material-symbols-outlined">campaign</span>
+        <span class="text-sm">Notices</span>
+      </a>
+      <a href="timetable.html" class="flex items-center gap-3 py-3 px-4 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition-all">
+        <span class="material-symbols-outlined">calendar_today</span>
+        <span class="text-sm">Timetable</span>
+      </a>
+      <a href="assignments.html" class="flex items-center gap-3 py-3 px-4 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition-all">
+        <span class="material-symbols-outlined">assignment</span>
+        <span class="text-sm">Assignments</span>
+      </a>
+      <a href="analytics.html" class="flex items-center gap-3 py-3 px-4 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition-all">
+        <span class="material-symbols-outlined">analytics</span>
+        <span class="text-sm">Analytics</span>
+      </a>
+      <a href="leave.html" class="flex items-center gap-3 py-3 px-4 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition-all">
+        <span class="material-symbols-outlined">event_busy</span>
+        <span class="text-sm">Leave Request</span>
+      </a>
+      <a href="profile.html" class="flex items-center gap-3 py-3 px-4 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition-all mt-auto">
+        <span class="material-symbols-outlined">account_circle</span>
+        <span class="text-sm">Profile</span>
+      </a>
+    </nav>
+  </aside>
 
-      <!-- Notification Bell -->
-      <div class="notif-bell-wrapper">
-        <button class="notif-bell-btn" id="notif-bell" onclick="window.studentApp.toggleNotifications()" aria-label="Notifications">
-          🔔
-          <span class="notif-badge" id="notif-badge"></span>
+  <!-- Main Content Area -->
+  <main class="w-full md:pl-[260px] flex flex-col min-h-screen">
+
+    <!-- TopAppBar -->
+    <header class="sticky top-0 right-0 w-full h-16 bg-[#121317]/70 backdrop-blur-[30px] border-b border-white/10 flex justify-between items-center px-4 md:px-8 z-40">
+      <div class="flex items-center gap-3">
+        <button class="md:hidden text-gray-300 hover:text-white p-2" onclick="window.studentApp.openMenu()">
+          <span class="material-symbols-outlined">menu</span>
         </button>
-        <div class="notif-dropdown" id="notif-dropdown">
-          <div class="notif-header">
-            🔔 Notifications
-            <button class="btn-ghost btn-sm" onclick="window.studentApp.markAllRead()">Mark read</button>
-          </div>
-          <div class="notif-list" id="notif-list">
-            <div class="notif-empty">No notifications yet.</div>
-          </div>
+        <span class="badge badge-success text-xs hidden sm:inline-flex items-center gap-1">
+          <span class="realtime-dot"></span> Live Portal
+        </span>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <!-- Live Clock -->
+        <div class="hidden sm:flex items-center gap-1.5 text-xs text-gray-400 bg-white/5 px-3 py-1.5 rounded-full border border-white/10 font-mono">
+          <span class="material-symbols-outlined text-sm text-[#00f1fe]">schedule</span>
+          <span id="clock">00:00:00</span>
         </div>
-      </div>
 
-      <a href="announcements.html" class="btn btn-outline btn-sm">📣 Notices</a>
-      <a href="analytics.html"    class="btn btn-outline btn-sm">📊 Analytics</a>
-      <a href="leave.html"        class="btn btn-outline btn-sm">🏖️ Leave</a>
-      <a href="timetable.html"   class="btn btn-outline btn-sm">🗓️ Schedule</a>
-      <a href="assignments.html" class="btn btn-outline btn-sm">📋 Tasks</a>
-      <a href="materials.html"   class="btn btn-outline btn-sm">📚 Notes</a>
-      <a href="exams.html"       class="btn btn-outline btn-sm">📅 Exams</a>
-      <a href="events.html"      class="btn btn-outline btn-sm">🎪 Events</a>
-      <a href="library.html"     class="btn btn-outline btn-sm">📖 Library</a>
-      <a href="fees.html"        class="btn btn-outline btn-sm">💰 Fees</a>
-      <a href="report.html"      class="btn btn-outline btn-sm">📄 Report</a>
-      <a href="leaderboard.html" class="btn btn-outline btn-sm">🏆 Rank</a>
-      <a href="idcard.html"      class="btn btn-outline btn-sm">🪪 ID Card</a>
-      <a href="profile.html" class="btn btn-outline btn-sm" id="btn-profile">👤 Profile</a>
-      <button class="btn btn-danger btn-sm" id="logout-btn" onclick="window.studentApp.logout()">Logout</button>
-    </div>
-    <button class="nav-hamburger" onclick="window.studentApp.openMenu()" aria-label="Menu">
-      <span></span><span></span><span></span>
-    </button>
-  </nav>
-
-  <div class="page-wrapper">
-
-    <!-- ── Welcome Banner ── -->
-    <div class="card card-shimmer mb-3">
-      <div class="flex-between" style="flex-wrap:wrap; gap:1rem;">
-        <div>
-          <h2 style="font-size:1.4rem; font-weight:800;">
-            Welcome back, <span id="student-name" style="color:var(--primary-light)">—</span>! 👋
-          </h2>
-          <p class="text-muted mt-1" id="today-label">Today: —</p>
-          <p class="text-muted text-sm" id="roll-label" style="margin-top:.2rem;"></p>
-        </div>
-        <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;">
-          <span class="badge badge-primary" id="attendance-status-badge">Loading…</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- ── Quick Access Modules ── -->
-    <div class="quick-module-grid">
-      <a href="analytics.html"     class="quick-module-card"><span class="quick-module-icon">📊</span><span class="quick-module-label">Analytics</span></a>
-      <a href="announcements.html" class="quick-module-card"><span class="quick-module-icon">📣</span><span class="quick-module-label">Notices</span></a>
-      <a href="leave.html"         class="quick-module-card"><span class="quick-module-icon">🏖️</span><span class="quick-module-label">Leave</span></a>
-      <a href="timetable.html"     class="quick-module-card"><span class="quick-module-icon">🗓️</span><span class="quick-module-label">Schedule</span></a>
-      <a href="assignments.html"   class="quick-module-card"><span class="quick-module-icon">📋</span><span class="quick-module-label">Tasks</span></a>
-      <a href="exams.html"         class="quick-module-card"><span class="quick-module-icon">📅</span><span class="quick-module-label">Exams</span></a>
-      <a href="events.html"        class="quick-module-card"><span class="quick-module-icon">🎪</span><span class="quick-module-label">Events</span></a>
-      <a href="library.html"       class="quick-module-card"><span class="quick-module-icon">📖</span><span class="quick-module-label">Library</span></a>
-      <a href="fees.html"          class="quick-module-card"><span class="quick-module-icon">💰</span><span class="quick-module-label">Fees</span></a>
-      <a href="report.html"        class="quick-module-card"><span class="quick-module-icon">📄</span><span class="quick-module-label">Report</span></a>
-      <a href="leaderboard.html"   class="quick-module-card"><span class="quick-module-icon">🏆</span><span class="quick-module-label">Rank</span></a>
-      <a href="idcard.html"        class="quick-module-card"><span class="quick-module-icon">🪪</span><span class="quick-module-label">ID Card</span></a>
-    </div>
-
-    <!-- ── Threshold Alert (shown when below 75%) ── -->
-    <div id="threshold-banner" class="hidden"></div>
-
-    <!-- ── Stats Row ── -->
-    <div class="stat-grid" id="stats-row">
-      <div class="stat-card">
-        <span class="stat-icon">📅</span>
-        <div class="stat-value" id="total-days">—</div>
-        <div class="stat-label">Total Classes</div>
-      </div>
-      <div class="stat-card">
-        <span class="stat-icon">✅</span>
-        <div class="stat-value" id="present-days">—</div>
-        <div class="stat-label">Present</div>
-      </div>
-      <div class="stat-card">
-        <span class="stat-icon">❌</span>
-        <div class="stat-value" id="absent-days">—</div>
-        <div class="stat-label">Absent</div>
-      </div>
-      <div class="stat-card">
-        <span class="stat-icon">📊</span>
-        <div class="stat-value" id="pct-display">—</div>
-        <div class="stat-label">Overall %</div>
-      </div>
-    </div>
-
-    <!-- ── Main Grid ── -->
-    <div style="display:grid; grid-template-columns: minmax(260px,1fr) 2fr; gap:1.5rem; align-items:start;" id="main-grid">
-
-      <!-- LEFT COLUMN -->
-      <div style="display:flex;flex-direction:column;gap:1.25rem;">
-
-        <!-- Mark Attendance -->
-        <div class="card">
-          <div class="section-title">📍 Mark Attendance</div>
-
-          <div id="session-status-bar" class="session-status-bar closed">
-            <span>🔒</span>
-            <span id="session-status-text">No active session</span>
-          </div>
-
-          <div id="mark-alert"></div>
-          <div class="mark-btn-wrap">
-            <button class="mark-btn" id="mark-btn" onclick="window.studentApp.markAttendance()">
-              <span class="emoji">✅</span>
-              Mark Present
-            </button>
-          </div>
-          <p class="text-center text-muted mt-1" id="mark-status-msg" style="font-size:.8rem;"></p>
-
-          <!-- Circular Ring Progress -->
-          <div class="ring-wrapper mt-3">
-            <div class="ring-container">
-              <svg viewBox="0 0 120 120">
-                <defs>
-                  <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%"   stop-color="var(--primary-light)"/>
-                    <stop offset="100%" stop-color="var(--secondary)"/>
-                  </linearGradient>
-                </defs>
-                <circle class="ring-track" cx="60" cy="60" r="50"/>
-                <circle class="ring-fill" cx="60" cy="60" r="50"
-                  id="ring-fill-circle"
-                  stroke-dasharray="314"
-                  stroke-dashoffset="314"/>
-              </svg>
-              <div class="ring-text">
-                <span class="ring-pct" id="ring-pct">0%</span>
-                <span class="ring-sub">Attendance</span>
-              </div>
+        <!-- Notification Bell -->
+        <div class="notif-bell-wrapper relative">
+          <button class="notif-bell-btn p-2 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition-colors" id="notif-bell" onclick="window.studentApp.toggleNotifications()">
+            <span class="material-symbols-outlined text-gray-300 text-lg">notifications</span>
+            <span class="notif-badge" id="notif-badge"></span>
+          </button>
+          <div class="notif-dropdown absolute right-0 top-12 w-80 bg-[#121317] border border-white/15 rounded-xl shadow-2xl z-50 hidden" id="notif-dropdown">
+            <div class="p-3 border-b border-white/10 font-bold text-sm flex justify-between items-center">
+              <span>Notifications</span>
+              <button class="text-xs text-[#4b8eff] hover:underline" onclick="window.studentApp.markAllRead()">Mark read</button>
+            </div>
+            <div class="notif-list max-h-60 overflow-y-auto" id="notif-list">
+              <div class="p-4 text-center text-xs text-gray-400">No notifications yet.</div>
             </div>
           </div>
         </div>
 
-        <!-- Calendar View -->
-        <div class="card">
-          <div class="calendar-header">
-            <button class="btn-ghost btn-sm" onclick="window.studentApp.prevMonth()">‹</button>
-            <span style="font-weight:700;font-size:.9rem;" id="cal-month-label">Month</span>
-            <button class="btn-ghost btn-sm" onclick="window.studentApp.nextMonth()">›</button>
+        <!-- User Chip -->
+        <div class="flex items-center gap-2">
+          <a href="profile.html" class="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 px-3 py-1.5 rounded-full transition-all">
+            <span class="w-7 h-7 rounded-full bg-gradient-to-r from-[#4b8eff] to-[#00f1fe] flex items-center justify-center font-bold text-xs text-white">S</span>
+            <span class="text-xs font-medium text-white hidden sm:inline" id="student-name">Student</span>
+          </a>
+          <button class="btn btn-danger btn-sm text-xs px-3 py-1.5 rounded-full" onclick="window.studentApp.logout()">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Workspace Body -->
+    <div class="p-4 md:p-8 space-y-6 max-w-[1400px] mx-auto w-full">
+
+      <!-- Hero Header & Welcome Banner -->
+      <div class="stitch-glass-card p-6 md:p-8 relative overflow-hidden">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 relative z-10">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#4b8eff]/15 border border-[#4b8eff]/30 text-[#adc6ff] text-xs font-mono mb-2">
+              <span class="w-2 h-2 rounded-full bg-[#00f1fe] animate-ping"></span> Active Academic Semester
+            </div>
+            <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white">
+              Welcome Back, <span class="bg-gradient-to-r from-[#adc6ff] to-[#00f1fe] bg-clip-text text-transparent" id="student-name-hero">Student</span> 👋
+            </h2>
+            <p class="text-sm text-gray-400 mt-1" id="today-label">Loading today's date…</p>
+            <p class="text-xs text-gray-500 font-mono mt-0.5" id="roll-label"></p>
           </div>
-          <div class="calendar-grid" id="calendar-grid"></div>
-          <div class="cal-legend">
-            <div class="cal-legend-item"><div class="cal-legend-dot present"></div> Present</div>
-            <div class="cal-legend-item"><div class="cal-legend-dot absent"></div> Absent</div>
-            <div class="cal-legend-item"><div class="cal-legend-dot no-class"></div> No class</div>
+
+          <div class="flex items-center gap-3">
+            <span class="badge badge-primary px-4 py-2 text-sm font-semibold rounded-full shadow-lg" id="attendance-status-badge">Checking status…</span>
           </div>
+        </div>
+      </div>
+
+      <!-- Threshold Warning Banner -->
+      <div id="threshold-banner" class="hidden"></div>
+
+      <!-- Hero KPI Metrics Grid (Stitch MCP 7684729955838081963) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="stats-row">
+        <div class="stitch-glass-card p-5 text-center">
+          <span class="material-symbols-outlined text-2xl text-[#4b8eff] mb-1">calendar_month</span>
+          <div class="text-3xl font-extrabold text-white" id="total-days">—</div>
+          <div class="text-xs font-mono uppercase tracking-wider text-gray-400 mt-1">Total Classes</div>
+        </div>
+        <div class="stitch-glass-card p-5 text-center">
+          <span class="material-symbols-outlined text-2xl text-[#10b981] mb-1">check_circle</span>
+          <div class="text-3xl font-extrabold text-[#6ee7b7]" id="present-days">—</div>
+          <div class="text-xs font-mono uppercase tracking-wider text-gray-400 mt-1">Present</div>
+        </div>
+        <div class="stitch-glass-card p-5 text-center">
+          <span class="material-symbols-outlined text-2xl text-[#ff4d4d] mb-1">cancel</span>
+          <div class="text-3xl font-extrabold text-[#fca5a5]" id="absent-days">—</div>
+          <div class="text-xs font-mono uppercase tracking-wider text-gray-400 mt-1">Absent</div>
+        </div>
+        <div class="stitch-glass-card p-5 text-center">
+          <span class="material-symbols-outlined text-2xl text-[#00f1fe] mb-1">insights</span>
+          <div class="text-3xl font-extrabold bg-gradient-to-r from-[#adc6ff] to-[#00f1fe] bg-clip-text text-transparent" id="pct-display">—</div>
+          <div class="text-xs font-mono uppercase tracking-wider text-gray-400 mt-1">Overall Percentage</div>
+        </div>
+      </div>
+
+      <!-- Main Interactive Section: Punch-In & Calendar Heatmap vs Analytics & History -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" id="main-grid">
+
+        <!-- LEFT COLUMN: Punch-In Button & Ring Gauge & Calendar Heatmap -->
+        <div class="space-y-6">
+
+          <!-- One-Tap Punch-In Card (Stitch MCP 7684729955838081963) -->
+          <div class="stitch-glass-card p-6 text-center relative" id="mark-card">
+            <div class="flex items-center justify-between mb-4 border-b border-white/10 pb-3">
+              <h3 class="font-bold text-base text-white flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#4b8eff]">fingerprint</span> Mark Attendance
+              </h3>
+            </div>
+
+            <div id="session-status-bar" class="session-status-bar closed mb-4">
+              <span class="text-sm">🔒</span>
+              <span id="session-status-text" class="text-xs font-medium">No active session</span>
+            </div>
+
+            <div id="mark-alert"></div>
+
+            <div class="my-6">
+              <button class="w-36 h-36 rounded-full text-white font-bold text-base flex flex-col items-center justify-center gap-2 mx-auto punch-btn-glow transition-all duration-300 cursor-pointer border-4 border-white/20" id="mark-btn" onclick="window.studentApp.markAttendance()">
+                <span class="material-symbols-outlined text-4xl">how_to_reg</span>
+                <span>PUNCH IN</span>
+              </button>
+            </div>
+
+            <p class="text-xs text-gray-400 mt-2" id="mark-status-msg">Click button when lecture session is active</p>
+
+            <!-- Circular Ring Progress Gauge -->
+            <div class="mt-6 pt-4 border-t border-white/10">
+              <div class="ring-wrapper">
+                <div class="ring-container mx-auto">
+                  <svg viewBox="0 0 120 120">
+                    <defs>
+                      <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#4b8eff"/>
+                        <stop offset="100%" stop-color="#00f1fe"/>
+                      </linearGradient>
+                    </defs>
+                    <circle class="ring-track" cx="60" cy="60" r="50"/>
+                    <circle class="ring-fill" cx="60" cy="60" r="50" id="ring-fill-circle" stroke-dasharray="314" stroke-dashoffset="314"/>
+                  </svg>
+                  <div class="ring-text">
+                    <span class="ring-pct text-2xl font-extrabold text-white" id="ring-pct">0%</span>
+                    <span class="ring-sub text-[10px] text-gray-400 uppercase tracking-widest">Rate</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Monthly Attendance Heatmap Calendar -->
+          <div class="stitch-glass-card p-6">
+            <div class="calendar-header flex items-center justify-between mb-4">
+              <button class="btn-ghost btn-sm p-1 rounded-lg text-gray-400 hover:text-white" onclick="window.studentApp.prevMonth()">‹</button>
+              <span class="font-bold text-sm text-white" id="cal-month-label">Month</span>
+              <button class="btn-ghost btn-sm p-1 rounded-lg text-gray-400 hover:text-white" onclick="window.studentApp.nextMonth()">›</button>
+            </div>
+            <div class="calendar-grid" id="calendar-grid"></div>
+            <div class="cal-legend mt-4 flex gap-3 text-xs text-gray-400">
+              <div class="cal-legend-item flex items-center gap-1"><div class="cal-legend-dot present w-2.5 h-2.5 rounded bg-emerald-500"></div> Present</div>
+              <div class="cal-legend-item flex items-center gap-1"><div class="cal-legend-dot absent w-2.5 h-2.5 rounded bg-red-500"></div> Absent</div>
+              <div class="cal-legend-item flex items-center gap-1"><div class="cal-legend-dot no-class w-2.5 h-2.5 rounded bg-gray-600"></div> Off</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN: Subject Analytics Cards & Log Feed -->
+        <div class="lg:col-span-2 space-y-6">
+
+          <!-- Subject-wise Attendance Breakdown Cards -->
+          <div class="stitch-glass-card p-6">
+            <h3 class="font-bold text-base text-white mb-4 flex items-center gap-2 border-b border-white/10 pb-3">
+              <span class="material-symbols-outlined text-[#00f1fe]">menu_book</span> Subject Breakdown
+            </h3>
+            <div id="subject-analytics">
+              <p class="text-gray-400 text-center py-6 text-sm">Loading subjects analytics…</p>
+            </div>
+          </div>
+
+          <!-- Recent Attendance Activity Log Table -->
+          <div class="stitch-glass-card p-6">
+            <div class="flex items-center justify-between mb-4 border-b border-white/10 pb-3">
+              <h3 class="font-bold text-base text-white flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#4b8eff]">history</span> Attendance Log
+              </h3>
+              <span class="text-xs font-mono text-gray-400" id="history-count"></span>
+            </div>
+            <div id="history-alert"></div>
+            <div class="table-wrapper overflow-x-auto rounded-xl border border-white/10">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-white/5 text-gray-300 font-mono uppercase tracking-wider">
+                  <tr>
+                    <th class="p-3">#</th>
+                    <th class="p-3">Subject</th>
+                    <th class="p-3">Date</th>
+                    <th class="p-3">Status</th>
+                    <th class="p-3">Time</th>
+                  </tr>
+                </thead>
+                <tbody id="history-tbody" class="divide-y divide-white/5 text-gray-200">
+                  <tr><td colspan="5" class="p-6 text-center text-gray-400">Loading records…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
         </div>
 
       </div>
 
-      <!-- RIGHT COLUMN -->
-      <div style="display:flex;flex-direction:column;gap:1.25rem;">
-
-        <!-- Subject-wise Analytics -->
-        <div class="card">
-          <div class="section-title">📚 Subject-wise Attendance</div>
-          <div id="subject-analytics">
-            <p class="text-muted text-center" style="padding:1.5rem 0;">No data yet.</p>
-          </div>
-        </div>
-
-        <!-- Attendance History -->
-        <div class="card">
-          <div class="section-title">
-            📅 Attendance History
-            <span class="text-muted text-sm" id="history-count" style="margin-left:auto;"></span>
-          </div>
-          <div id="history-alert"></div>
-          <div class="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Subject</th>
-                  <th>Date</th>
-                  <th>Status</th>
-                  <th>Time</th>
-                </tr>
-              </thead>
-              <tbody id="history-tbody">
-                <tr><td colspan="5" class="text-center text-muted" style="padding:2rem;">Loading records…</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-      </div>
     </div>
-  </div>
+
+  </main>
 </div>
 
 <script type="module" src="js/student.js"></script>
-<script>
-  // Responsive: stack on mobile
-  function adjustGrid() {
-    const g = document.getElementById('main-grid');
-    if (!g) return;
-    g.style.gridTemplateColumns = window.innerWidth < 900 ? '1fr' : 'minmax(260px,1fr) 2fr';
-  }
-  window.addEventListener('resize', adjustGrid);
-  window.addEventListener('load', adjustGrid);
-
-  // Close notification dropdown when clicking outside
-  document.addEventListener('click', (e) => {
-    const wrapper = document.querySelector('.notif-bell-wrapper');
-    if (wrapper && !wrapper.contains(e.target)) {
-      document.getElementById('notif-dropdown')?.classList.remove('open');
-    }
-  });
-</script>
 </body>
 </html>

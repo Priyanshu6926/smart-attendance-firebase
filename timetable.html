@@ -1,178 +1,73 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Timetable – Smart Attendance</title>
-  <meta name="description" content="Weekly class timetable for students and faculty." />
+  <title>Timetable & Schedule — ACADEMIA</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗓️</text></svg>" />
+
+  <!-- Tailwind CSS CDN & Fonts -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: { "surface-dim": "#121317", "primary": "#4b8eff", "secondary": "#00f1fe" },
+          fontFamily: { "sans": ["Geist", "Inter", "sans-serif"], "mono": ["JetBrains Mono", "monospace"] }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
   <link rel="stylesheet" href="css/style.css" />
+  <script type="module" src="js/theme.js"></script>
   <style>
-    /* ── Today highlight pill ── */
-    .today-pill {
-      background: linear-gradient(135deg,var(--primary),var(--secondary));
-      color:#fff; border-radius:999px; padding:.2rem .75rem;
-      font-size:.75rem; font-weight:700; margin-left:.4rem;
-    }
-
-    /* ── Timetable Grid ── */
-    .tt-day-header {
-      font-size:.85rem; font-weight:800; text-transform:uppercase;
-      letter-spacing:.06em; color:var(--text-muted); padding:.5rem 0 .75rem;
-      display:flex; align-items:center; gap:.4rem;
-    }
-    .tt-day-header.is-today { color:var(--primary-light); }
-
-    .tt-slot {
-      display:flex; align-items:stretch; gap:.75rem;
-      padding:.75rem 0;
-      border-bottom:1px solid var(--border);
-      transition:var(--transition);
-    }
-    .tt-slot:last-child { border-bottom:none; }
-    .tt-slot:hover { background:var(--bg-hover); border-radius:var(--radius-xs); padding-left:.5rem; }
-
-    .tt-time {
-      width:72px; flex-shrink:0; text-align:right;
-      font-size:.75rem; color:var(--text-dim); padding-top:.15rem;
-      font-variant-numeric:tabular-nums;
-    }
-
-    .tt-bar {
-      width:3px; border-radius:999px; flex-shrink:0;
-    }
-
-    .tt-content { flex:1; min-width:0; }
-    .tt-subject { font-weight:700; font-size:.9rem; }
-    .tt-meta    { font-size:.75rem; color:var(--text-muted); margin-top:.1rem; }
-
-    .tt-now-badge {
-      display:inline-flex; align-items:center; gap:.3rem;
-      background:rgba(16,185,129,.15); border:1px solid rgba(16,185,129,.3);
-      color:#6ee7b7; border-radius:999px; padding:.1rem .6rem;
-      font-size:.7rem; font-weight:700; margin-left:.5rem;
-    }
-
-    /* Day navigation tabs */
-    .day-tabs {
-      display:flex; overflow-x:auto; gap:.4rem; margin-bottom:1.25rem;
-      padding-bottom:.25rem;
-    }
-    .day-tab {
-      flex-shrink:0; padding:.45rem 1rem; border-radius:999px;
-      font-size:.8rem; font-weight:600; border:1.5px solid var(--border);
-      background:transparent; color:var(--text-muted);
-      cursor:pointer; transition:var(--transition); font-family:inherit;
-    }
-    .day-tab.active {
-      border-color:var(--primary); background:rgba(79,70,229,.15);
-      color:var(--primary-light);
-    }
-    .day-tab.today-tab { border-color:rgba(16,185,129,.4); color:#6ee7b7; }
-    .day-tab.today-tab.active { background:rgba(16,185,129,.15); }
-
-    /* Subject color pool */
-    .subj-color-0 { background:#4f46e5; }
-    .subj-color-1 { background:#06b6d4; }
-    .subj-color-2 { background:#10b981; }
-    .subj-color-3 { background:#f59e0b; }
-    .subj-color-4 { background:#ef4444; }
-    .subj-color-5 { background:#8b5cf6; }
-    .subj-color-6 { background:#ec4899; }
-    .subj-color-7 { background:#14b8a6; }
-
-    /* Admin slot form */
-    .add-slot-form {
-      display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:.75rem; align-items:end;
+    body { background-color: #050505; color: #e3e2e7; font-family: 'Geist', sans-serif; }
+    .stitch-glass-card {
+      background: rgba(26, 27, 31, 0.65);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 1rem;
     }
   </style>
 </head>
-<body>
+<body class="antialiased min-h-screen bg-[#050505] text-[#e3e2e7]">
 
-<div id="global-loader">
-  <div class="loader big-loader"></div>
-  Loading timetable…
-</div>
+<div id="global-loader"><div class="loader big-loader"></div> Loading timetable…</div>
 <div id="toast-container"></div>
 
-<!-- ═══ ADD / EDIT MODAL ═══ -->
-<div class="modal-overlay hidden" id="slot-modal">
-  <div class="modal" style="max-width:480px;">
-    <button class="modal-close" onclick="window.ttApp.closeModal()">✕</button>
-    <div class="modal-title" id="slot-modal-title">➕ Add Class Slot</div>
-    <div id="slot-modal-alert"></div>
-    <div class="form-group">
-      <label>Day</label>
-      <select id="s-day">
-        <option value="Monday">Monday</option><option value="Tuesday">Tuesday</option>
-        <option value="Wednesday">Wednesday</option><option value="Thursday">Thursday</option>
-        <option value="Friday">Friday</option><option value="Saturday">Saturday</option>
-      </select>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
-      <div class="form-group">
-        <label>Start Time</label>
-        <input type="time" id="s-start" value="09:00" />
-      </div>
-      <div class="form-group">
-        <label>End Time</label>
-        <input type="time" id="s-end" value="10:00" />
-      </div>
-    </div>
-    <div class="form-group">
-      <label>Subject</label>
-      <input type="text" id="s-subject" placeholder="e.g. Mathematics" />
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
-      <div class="form-group">
-        <label>Room / Location</label>
-        <input type="text" id="s-room" placeholder="e.g. Room 301" />
-      </div>
-      <div class="form-group">
-        <label>Faculty</label>
-        <input type="text" id="s-faculty" placeholder="e.g. Prof. Sharma" />
-      </div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-outline" onclick="window.ttApp.closeModal()">Cancel</button>
-      <button class="btn btn-primary" id="slot-save-btn" onclick="window.ttApp.saveSlot()">Save</button>
-    </div>
-  </div>
-</div>
+<div id="navbar-root"></div>
 
-<!-- ═══ APP ═══ -->
-<div id="app" class="hidden fade-in">
-  <nav class="navbar">
-    <a href="#" class="navbar-brand" id="back-link">🎓 Smart Attendance</a>
-    <div class="navbar-right">
-      <span class="text-muted text-sm" id="nav-user"></span>
-      <div id="admin-btn-wrap" class="hidden">
-        <button class="btn btn-primary btn-sm" onclick="window.ttApp.openModal()">＋ Add Slot</button>
-      </div>
-      <button class="btn btn-danger btn-sm" onclick="window.ttApp.logout()">Logout</button>
-    </div>
-  </nav>
+<main class="w-full md:pl-[260px] flex flex-col min-h-screen">
+  <div class="p-4 md:p-8 space-y-6 max-w-[1400px] mx-auto w-full">
 
-  <div class="page-wrapper">
-    <div class="page-header">
+    <div class="stitch-glass-card p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div>
-        <h1 class="page-header-title">🗓️ Weekly Timetable</h1>
-        <p class="page-header-sub" id="today-info"></p>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#4b8eff]/15 border border-[#4b8eff]/30 text-[#adc6ff] text-xs font-mono mb-2">
+          <span class="material-symbols-outlined text-xs">calendar_today</span> Lecture Schedule
+        </div>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-white">Class Timetable</h1>
+        <p class="text-xs text-gray-400 mt-1">Weekly schedule, classroom locations, and faculty timings.</p>
       </div>
-      <!-- View toggle: day / week -->
-      <div style="display:flex;gap:.5rem;">
-        <button class="tab-btn active" id="view-day" onclick="window.ttApp.setView('day')">Day View</button>
-        <button class="tab-btn" id="view-week" onclick="window.ttApp.setView('week')">Week View</button>
+
+      <div class="hidden" id="admin-timetable-actions">
+        <button class="btn btn-primary text-xs px-4 py-2 rounded-xl" onclick="window.timetableApp?.openModal()">
+          <span class="material-symbols-outlined text-sm">add</span> Add Class Slot
+        </button>
       </div>
     </div>
 
-    <!-- Day selector tabs -->
-    <div class="day-tabs" id="day-tabs"></div>
+    <!-- Timetable Grid -->
+    <div class="stitch-glass-card p-6" id="timetable-container">
+      <p class="text-gray-400 text-center py-8 text-sm">Loading timetable schedule…</p>
+    </div>
 
-    <!-- Timetable content -->
-    <div id="tt-content"></div>
   </div>
-</div>
+</main>
 
 <script type="module" src="js/timetable.js"></script>
 </body>
